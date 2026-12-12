@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Pause, Play, Star } from "lucide-react";
+import { ArrowLeft, ArrowRight, Pause, Play, Star } from "lucide-react";
 import {
   ANALYST_REPORTS,
   PLATFORM_RATINGS,
@@ -11,29 +11,88 @@ import {
 } from "@/config/zoomLandingData";
 
 export function AnalystReportsSection() {
+  const [mobileIdx, setMobileIdx] = useState(0);
+  const total = ANALYST_REPORTS.length;
+
   return (
     <section id="reports" className="bg-white py-10 sm:py-14">
-      <div className="max-w-[1114px] mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-3 gap-7">
-        {ANALYST_REPORTS.map((rep) => (
-          <div key={rep.id} className="flex flex-col items-center text-center group">
+      <div className="max-w-[1114px] mx-auto px-4 sm:px-6">
+        {/* Desktop & Tablet: 3-column grid */}
+        <div className="hidden md:grid md:grid-cols-3 gap-7">
+          {ANALYST_REPORTS.map((rep) => (
+            <div key={rep.id} className="flex flex-col items-center text-center group">
+              <a
+                href="#cta"
+                className="w-full rounded-[12px] overflow-hidden block transition-transform duration-300 ease-in-out group-hover:-translate-y-1.5 shadow-[0_8px_28px_rgba(0,5,61,0.06)]"
+              >
+                <img
+                  src={rep.image}
+                  alt={rep.alt}
+                  className="w-full h-auto block object-cover"
+                />
+              </a>
+              <a
+                href="#cta"
+                className="mt-4 inline-flex items-center justify-center h-[38px] px-5 rounded-[12px] bg-[#0B5CFF] hover:bg-[#0047D6] text-white text-[14px] font-semibold transition-all duration-300 ease-in"
+              >
+                {rep.ctaLabel}
+              </a>
+            </div>
+          ))}
+        </div>
+
+        {/* Mobile Carousel matching real_mobile_mid.png */}
+        <div className="md:hidden">
+          <div className="flex flex-col items-center text-center">
             <a
               href="#cta"
-              className="w-full rounded-[12px] overflow-hidden block transition-transform duration-300 ease-in-out group-hover:-translate-y-1 shadow-[0_8px_28px_rgba(0,5,61,0.06)]"
+              className="w-full max-w-[340px] rounded-[12px] overflow-hidden block shadow-[0_8px_28px_rgba(0,5,61,0.08)]"
             >
               <img
-                src={rep.image}
-                alt={rep.alt}
+                src={ANALYST_REPORTS[mobileIdx].image}
+                alt={ANALYST_REPORTS[mobileIdx].alt}
                 className="w-full h-auto block object-cover"
               />
             </a>
             <a
               href="#cta"
-              className="mt-4 inline-flex items-center justify-center h-[38px] px-5 rounded-[12px] bg-[#0B5CFF] hover:bg-[#0047D6] text-white text-[14px] font-semibold transition-all duration-300 ease-in"
+              className="mt-4 inline-flex items-center justify-center h-[38px] px-5 rounded-[12px] bg-[#0B5CFF] text-white text-[14px] font-semibold"
             >
-              {rep.ctaLabel}
+              {ANALYST_REPORTS[mobileIdx].ctaLabel}
             </a>
           </div>
-        ))}
+          <div className="mt-6 flex items-center justify-between max-w-[340px] mx-auto">
+            <button
+              type="button"
+              onClick={() => setMobileIdx((i) => (i - 1 + total) % total)}
+              aria-label="Previous report"
+              className="w-10 h-10 rounded-full bg-[#F3F8FF] text-[#00053D] flex items-center justify-center"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+            <div className="flex items-center gap-2">
+              {ANALYST_REPORTS.map((r, idx) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  onClick={() => setMobileIdx(idx)}
+                  aria-label={r.alt}
+                  className={`h-2 rounded-full transition-all ${
+                    idx === mobileIdx ? "w-6 bg-[#00053D]" : "w-2 bg-[#CBD5E1]"
+                  }`}
+                />
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => setMobileIdx((i) => (i + 1) % total)}
+              aria-label="Next report"
+              className="w-10 h-10 rounded-full bg-[#F3F8FF] text-[#00053D] flex items-center justify-center"
+            >
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -46,13 +105,13 @@ export function PlatformTabsSection() {
   return (
     <section id="platform" className="bg-white py-16 sm:py-24">
       <div className="max-w-[1180px] mx-auto px-4 sm:px-6">
-        <h2 className="font-serif text-[36px] sm:text-[46px] font-medium leading-[52.89px] text-center text-[#00053D] max-w-[660px] mx-auto">
+        <h2 className="font-serif text-[34px] sm:text-[46px] font-medium leading-[1.15] sm:leading-[52.89px] text-center text-[#00053D] max-w-[660px] mx-auto">
           One platform.
           <br />
           Endless ways to work together.
         </h2>
 
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+        <div className="mt-9 flex flex-wrap items-center justify-center gap-2.5 sm:gap-5">
           {PLATFORM_TABS.map((tab) => {
             const active = tab.id === activeId;
             return (
@@ -60,10 +119,10 @@ export function PlatformTabsSection() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveId(tab.id)}
-                className={`h-[44px] px-4 rounded-[8px] text-[15px] transition-all duration-200 ${
+                className={`h-[44px] px-4 rounded-[8px] text-[14px] sm:text-[15px] transition-all duration-200 ${
                   active
-                    ? "bg-[#F3F8FF] text-[#00053D] font-semibold border border-[#C6DBFF] shadow-[0_9px_80px_rgba(0,0,0,0.07),0_2.01px_17.87px_rgba(0,0,0,0.04)]"
-                    : "bg-transparent text-[#696B6E] font-medium hover:text-[#00053D] hover:bg-[#F3F8FF]/60"
+                    ? "bg-[#F3F8FF] text-[#00053D] font-semibold border border-[#0B5CFF] shadow-[0_9px_80px_rgba(0,0,0,0.07),0_2.01px_17.87px_rgba(0,0,0,0.04)]"
+                    : "bg-[#F8FAFD] sm:bg-transparent text-[#696B6E] font-medium hover:text-[#00053D] hover:bg-[#F3F8FF]/60"
                 }`}
               >
                 {tab.label}
@@ -73,7 +132,7 @@ export function PlatformTabsSection() {
         </div>
 
         <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-6 space-y-6">
+          <div className="lg:col-span-6 space-y-6 order-2 lg:order-1">
             <ul className="space-y-4">
               {activeTab.bullets.map((item) => (
                 <li
@@ -97,7 +156,7 @@ export function PlatformTabsSection() {
             </Link>
           </div>
 
-          <div className="lg:col-span-6">
+          <div className="lg:col-span-6 order-1 lg:order-2">
             <div className="rounded-[20px] overflow-hidden shadow-[0_22px_56px_rgba(0,5,61,0.14)] bg-[#F3F8FF]">
               <img
                 key={activeTab.image}
@@ -136,7 +195,7 @@ export function TrustedLogosAndRatings() {
                 alt={logo.alt}
                 width={246}
                 height={70}
-                className="h-[58px] w-auto object-contain grayscale opacity-85"
+                className="h-[54px] sm:h-[62px] w-auto object-contain grayscale opacity-85"
               />
             ))}
           </div>

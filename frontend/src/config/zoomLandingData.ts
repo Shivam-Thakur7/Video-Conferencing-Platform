@@ -55,6 +55,19 @@ export const PRODUCTS_MEGA_CATEGORIES: MegaMenuCategory[] = [
     ],
   },
   {
+    id: "zoom-cx",
+    label: "Zoom CX",
+    description:
+      "AI-first customer experience suite delivering seamless omnichannel support.",
+    items: [
+      { label: "Contact Center", href: "#platform" },
+      { label: "Virtual Agent", href: "#platform" },
+      { label: "CX Insights", href: "#platform" },
+      { label: "Workforce Management", href: "#platform" },
+      { label: "Quality Management", href: "#platform" },
+    ],
+  },
+  {
     id: "ai",
     label: "Zoom AI",
     description:
@@ -78,6 +91,38 @@ export const PRODUCTS_MEGA_CATEGORIES: MegaMenuCategory[] = [
       { label: "Zoom Marketplace", href: "/workspace" },
     ],
   },
+  {
+    id: "integrations",
+    label: "Apps and Integrations",
+    description:
+      "Connect Zoom Workplace with thousands of business tools you already rely on.",
+    items: [
+      { label: "Zoom App Marketplace", href: "/workspace" },
+      { label: "Slack & Microsoft Teams", href: "/workspace" },
+      { label: "Salesforce & HubSpot", href: "/workspace" },
+      { label: "Google Workspace", href: "/workspace" },
+    ],
+  },
+];
+
+export const SEARCH_SUGGESTIONS = [
+  "where are my zoom cloud recordings",
+  "cancel current plan",
+  "reports",
+  "translated captions",
+  "zoom meeting test",
+];
+
+export const APP_LAUNCHER_WORKPLACE = [
+  { label: "Meetings", href: "/workspace", color: "#0B5CFF" },
+  { label: "Chat", href: "/workspace", color: "#0B5CFF" },
+  { label: "Phone", href: "/workspace", color: "#0B5CFF" },
+  { label: "Mail & Calendar", href: "/workspace", color: "#0B5CFF" },
+  { label: "Scheduler", href: "/workspace", color: "#0B5CFF" },
+  { label: "Whiteboard", href: "/workspace", color: "#0B5CFF" },
+  { label: "Clips", href: "/workspace", color: "#0B5CFF" },
+  { label: "Rooms", href: "/workspace", color: "#0B5CFF" },
+  { label: "Zoom Marketplace", href: "/workspace", color: "#0B5CFF" },
 ];
 
 export const AI_MEGA_CATEGORIES: MegaMenuCategory[] = [
@@ -168,6 +213,27 @@ export interface HeroProductCard {
 
 export const HERO_PRODUCT_CARDS: HeroProductCard[] = [
   {
+    id: "rooms",
+    title: "Rooms",
+    image: "/zoom-assets/zoom-rooms.jpg",
+    alt: "Zoom Rooms conference room",
+    actionType: "workspace",
+  },
+  {
+    id: "brighthire",
+    title: "BrightHire",
+    image: "/zoom-assets/brighthire_hp_card.webp",
+    alt: "BrightHire Interview Assistant",
+    actionType: "workspace",
+  },
+  {
+    id: "virtual-agent",
+    title: "Virtual Agent",
+    image: "/zoom-assets/virtual.jpg",
+    alt: "Zoom Virtual Agent",
+    actionType: "workspace",
+  },
+  {
     id: "contact-center",
     title: "Contact Center",
     image: "/zoom-assets/contact-center.jpg",
@@ -204,7 +270,7 @@ export const HERO_PRODUCT_CARDS: HeroProductCard[] = [
   },
   {
     id: "ai-suite",
-    title: "AI Suite",
+    title: "AI Productivity Suite",
     image: "/zoom-assets/AI-suite.webp",
     alt: "AI Productivity Suite",
     actionType: "workspace",
@@ -221,6 +287,13 @@ export const HERO_PRODUCT_CARDS: HeroProductCard[] = [
     title: "Webinars",
     image: "/zoom-assets/web.jpg",
     alt: "Zoom Webinars",
+    actionType: "workspace",
+  },
+  {
+    id: "bonsai",
+    title: "Bonsai",
+    image: "/zoom-assets/bonsai_hp_card-new.webp",
+    alt: "Bonsai client portal",
     actionType: "workspace",
   },
 ];

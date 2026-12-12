@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import { HERO_PRODUCT_CARDS } from "@/config/zoomLandingData";
@@ -15,20 +15,30 @@ export function HeroCarouselSection({
   onJoinMeeting,
 }: HeroCarouselSectionProps) {
   const [bannerVisible, setBannerVisible] = useState(true);
-  const [activeIndex, setActiveIndex] = useState(2);
+  const [activeIndex, setActiveIndex] = useState(5); // Starts around Meetings / My Notes / Contact Center
 
   const total = HERO_PRODUCT_CARDS.length;
   const prev = () => setActiveIndex((i) => (i - 1 + total) % total);
   const next = () => setActiveIndex((i) => (i + 1) % total);
 
+  // Subtle automatic carousel rotation on desktop, pauses when user interacts
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (paused) return;
+    const t = setInterval(() => {
+      setActiveIndex((i) => (i + 1) % total);
+    }, 4500);
+    return () => clearInterval(t);
+  }, [paused, total]);
+
   const visibleOffsets = [-2, -1, 0, 1, 2];
 
   return (
-    <section className="relative overflow-hidden zoom-com-hero-bg pt-[86px] pb-10">
-      <div className="max-w-[1440px] mx-auto px-5 flex flex-col items-center text-center text-white">
+    <section className="relative overflow-hidden zoom-com-hero-bg pt-[82px] pb-8">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-5 flex flex-col items-center text-center text-white">
         {bannerVisible && (
-          <div className="w-full max-w-[1400px] min-h-[50px] mb-[48px] sm:mb-[60px] px-4 sm:px-6 py-2 rounded-[12px] bg-white/10 shadow-[0_6px_80px_rgba(0,0,0,0.05),0_1.34px_17.87px_rgba(0,0,0,0.03)] flex items-center justify-between gap-3">
-            <div className="flex-1 flex flex-wrap items-center justify-center gap-3 text-[14px] sm:text-[15px]">
+          <div className="w-full max-w-[1380px] min-h-[48px] mb-[34px] sm:mb-[44px] px-4 sm:px-6 py-2 rounded-[12px] bg-white/10 shadow-[0_6px_80px_rgba(0,0,0,0.05),0_1.34px_17.87px_rgba(0,0,0,0.03)] flex items-center justify-between gap-3">
+            <div className="flex-1 flex flex-wrap items-center justify-center gap-3 text-[13px] sm:text-[15px]">
               <span className="text-white/95">
                 AI note taking that&apos;s secure, personalized, and under your control
               </span>
@@ -50,7 +60,7 @@ export function HeroCarouselSection({
           </div>
         )}
 
-        <h1 className="font-serif text-[40px] sm:text-[54px] font-medium leading-[1.12] sm:leading-[60.48px] text-white max-w-[680px] mb-[24px] sm:mb-[30px]">
+        <h1 className="font-serif text-[38px] sm:text-[54px] font-medium leading-[1.12] sm:leading-[60.48px] text-white max-w-[680px] mb-[20px] sm:mb-[24px]">
           Find out what&apos;s possible
           <br />
           when work connects
@@ -63,26 +73,30 @@ export function HeroCarouselSection({
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/workspace"
-            className="inline-flex items-center justify-center h-[46px] px-5 rounded-[12px] bg-[#00053D] hover:bg-[#0B146B] border border-[#00053D] text-white text-[16px] font-semibold tracking-[-0.64px] transition-all duration-300 ease-in"
+            className="inline-flex items-center justify-center min-w-[162px] h-[46px] px-5 rounded-[12px] bg-[#00053D] hover:bg-[#0B146B] border border-[#00053D] text-white text-[16px] font-semibold tracking-[-0.4px] whitespace-nowrap transition-all duration-300 ease-in"
           >
             Explore products
           </Link>
           <button
             type="button"
             onClick={onStartMeeting}
-            className="inline-flex items-center justify-center h-[46px] px-5 rounded-[12px] bg-[#F3F8FF] hover:bg-white border border-[#D1DEF2] text-[#00053D] text-[16px] font-semibold tracking-[-0.64px] transition-all duration-300 ease-in"
+            className="inline-flex items-center justify-center min-w-[142px] h-[46px] px-5 rounded-[12px] bg-[#F3F8FF] hover:bg-white border border-[#D1DEF2] text-[#00053D] text-[16px] font-semibold tracking-[-0.4px] whitespace-nowrap transition-all duration-300 ease-in"
           >
             Find your plan
           </button>
         </div>
       </div>
 
-      <div className="mt-12 sm:mt-14 max-w-[1440px] mx-auto px-3 sm:px-6">
-        <div className="flex items-center justify-center gap-4 sm:gap-5">
+      {/* Uniform 285x380 Product Cards — equal height baseline, ONLY lift/pop on :hover */}
+      <div
+        className="mt-10 sm:mt-12 max-w-[1520px] mx-auto px-2 sm:px-4"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+      >
+        <div className="flex items-end justify-center gap-4 pt-5 pb-3">
           {visibleOffsets.map((offset) => {
             const idx = (activeIndex + offset + total) % total;
             const card = HERO_PRODUCT_CARDS[idx];
-            const isCenter = offset === 0;
             const visibility =
               Math.abs(offset) === 2
                 ? "hidden xl:block"
@@ -95,10 +109,6 @@ export function HeroCarouselSection({
                 key={`${card.id}-${offset}`}
                 type="button"
                 onClick={() => {
-                  if (!isCenter) {
-                    setActiveIndex(idx);
-                    return;
-                  }
                   if (card.actionType === "instant") onStartMeeting();
                   else if (card.actionType === "join") onJoinMeeting();
                   else if (card.actionType === "notes") {
@@ -108,23 +118,20 @@ export function HeroCarouselSection({
                   }
                 }}
                 aria-label={card.title}
-                className={`${visibility} group relative shrink-0 rounded-[20px] overflow-hidden transition-all duration-300 focus:outline-none ${
-                  isCenter
-                    ? "w-[295px] h-[395px] shadow-[0_24px_60px_rgba(0,5,61,0.28)] scale-[1.03] z-10 ring-1 ring-white/40"
-                    : "w-[265px] h-[355px] shadow-[0_14px_36px_rgba(0,5,61,0.16)] opacity-95 hover:opacity-100 hover:-translate-y-1"
-                }`}
+                className={`${visibility} group relative shrink-0 w-[290px] sm:w-[270px] lg:w-[285px] h-[386px] sm:h-[360px] lg:h-[380px] rounded-[20px] overflow-hidden shadow-[0_14px_36px_rgba(0,5,61,0.16)] transition-all duration-300 ease-out hover:-translate-y-4 hover:scale-[1.03] hover:shadow-[0_28px_64px_rgba(0,5,61,0.28)] hover:z-20 focus:outline-none`}
               >
                 <img
                   src={card.image}
                   alt={card.alt}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                 />
               </button>
             );
           })}
         </div>
 
-        <div className="mt-8 max-w-[1220px] mx-auto px-4 flex items-center justify-between">
+        {/* Carousel Pagination (<  [====] • • •  >) */}
+        <div className="mt-7 max-w-[1220px] mx-auto px-4 flex items-center justify-between">
           <button
             type="button"
             onClick={prev}
@@ -134,7 +141,7 @@ export function HeroCarouselSection({
             <ArrowLeft className="w-4 h-4" />
           </button>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             {HERO_PRODUCT_CARDS.map((c, idx) => {
               const active = idx === activeIndex;
               return (
