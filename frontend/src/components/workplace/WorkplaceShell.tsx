@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Bell,
@@ -55,11 +55,42 @@ export function WorkplaceShell({
   children,
 }: WorkplaceShellProps) {
   const [discoverOpen, setDiscoverOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+      if (e.key === "Escape") {
+        setDiscoverOpen(false);
+        setNotifOpen(false);
+      }
+    };
+    const onDown = (e: MouseEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setDiscoverOpen(false);
+        setNotifOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("mousedown", onDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("mousedown", onDown);
+    };
+  }, []);
 
   return (
     <div className="h-screen flex flex-col bg-white overflow-hidden">
       {/* Top White Workplace Bar matching app.zoom.us/wc/ (52px) */}
-      <header className="h-[52px] px-3 sm:px-4 bg-white border-b border-[#E5E8EE] flex items-center justify-between gap-3 shrink-0 z-40">
+      <header
+        ref={headerRef}
+        className="h-[52px] px-3 sm:px-4 bg-white border-b border-[#E5E8EE] flex items-center justify-between gap-3 shrink-0 z-40"
+      >
         {/* Left: Zoom Workplace + Discover products + Pricing */}
         <div className="flex items-center gap-4 min-w-0">
           <Link href="/" className="flex items-center gap-1.5 shrink-0" title="Back to zoom.com">
@@ -138,6 +169,7 @@ export function WorkplaceShell({
           <div className="flex items-center gap-2 h-[32px] px-3 rounded-[8px] bg-[#F1F4F6] border border-transparent focus-within:border-[#0D6BDE] focus-within:bg-white w-full max-w-[260px] transition-colors">
             <Search className="w-3.5 h-3.5 text-[#69707B] shrink-0" />
             <input
+              ref={searchInputRef}
               type="text"
               value={searchQuery}
               onChange={(e) => onSearchChange?.(e.target.value)}
@@ -168,14 +200,27 @@ export function WorkplaceShell({
             Upgrade
           </Link>
 
-          <button
-            type="button"
-            onClick={onOpenSettings}
-            className="p-1.5 rounded-lg text-[#5E6670] hover:bg-[#F1F4F6] hidden sm:inline-flex"
-            aria-label="Notifications"
-          >
-            <Bell className="w-4 h-4" />
-          </button>
+          <div className="relative hidden sm:inline-flex">
+            <button
+              type="button"
+              onClick={() => {
+                setDiscoverOpen(false);
+                setNotifOpen((v) => !v);
+              }}
+              className="p-1.5 rounded-lg text-[#5E6670] hover:bg-[#F1F4F6]"
+              aria-label="Notifications"
+            >
+              <Bell className="w-4 h-4" />
+            </button>
+            {notifOpen && (
+              <div className="absolute right-0 top-9 w-72 rounded-xl bg-white border border-[#E5E8EE] shadow-xl p-3.5 z-50 text-[#222325]">
+                <div className="text-[13px] font-semibold mb-2">Notifications</div>
+                <div className="text-[12px] text-[#5E6670] py-3 text-center">
+                  You&apos;re all caught up. No new alerts.
+                </div>
+              </div>
+            )}
+          </div>
 
           {/* Teal/Blue Square-Rounded User Avatar with orange live camera badge when in meeting */}
           <button
