@@ -44,14 +44,14 @@ export function Modal({
       aria-label={title}
     >
       <div
-        className={`w-full ${maxWidthClass} rounded-2xl shadow-[0_24px_64px_rgba(0,5,61,0.22)] animate-modal-pop overflow-hidden ${
+        className={`w-full ${maxWidthClass} max-h-[90vh] flex flex-col rounded-2xl shadow-[0_24px_64px_rgba(0,5,61,0.22)] animate-modal-pop overflow-hidden ${
           dark
             ? "bg-[#1E1F24] text-white border border-white/10"
             : "bg-white text-[#222325] border border-[#E5E8EE]"
         }`}
       >
         <div
-          className={`flex items-start justify-between px-6 pt-5 pb-3 border-b ${
+          className={`shrink-0 flex items-start justify-between px-6 pt-5 pb-3 border-b ${
             dark ? "border-white/10" : "border-[#EFF2F6]"
           }`}
         >
@@ -82,7 +82,7 @@ export function Modal({
             <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="px-6 py-5">{children}</div>
+        <div className="px-6 py-5 overflow-y-auto flex-1">{children}</div>
       </div>
     </div>
   );

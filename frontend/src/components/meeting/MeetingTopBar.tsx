@@ -1,7 +1,17 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Check, Copy, Info, LayoutGrid, Maximize2, ShieldCheck, Square } from "lucide-react";
+import {
+  Calendar,
+  Check,
+  Clock,
+  Copy,
+  LayoutGrid,
+  PenLine,
+  ShieldCheck,
+  Sparkles,
+  Square,
+} from "lucide-react";
 import { buildInviteUrl } from "@/lib/api";
 import type { MeetingDetail } from "@/types/zoom";
 
@@ -39,41 +49,25 @@ export function MeetingTopBar({
     return () => clearInterval(t);
   }, [meeting.started_at]);
 
-  const toggleFullscreen = () => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen?.().catch(() => {});
-    } else {
-      document.exitFullscreen?.().catch(() => {});
-    }
-  };
-
   return (
-    <header className="h-13 px-3 sm:px-5 bg-[#141517] border-b border-white/10 flex items-center justify-between text-white shrink-0 z-30">
-      {/* Left: Shield + Meeting Info Popover */}
-      <div className="relative flex items-center gap-2.5 min-w-0">
+    <div className="h-10 px-3 sm:px-4 bg-[#141517] flex items-center justify-between text-white shrink-0 z-30">
+      {/* Left: Clock/Info Trigger + Meeting Title (matches Image 3) */}
+      <div className="relative flex items-center gap-2 min-w-0">
         <button
           type="button"
           onClick={() => setInfoOpen((v) => !v)}
-          className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#222328] hover:bg-[#2C2D34] border border-white/10 text-[12px] transition-colors"
-          title="Meeting information"
+          className="inline-flex items-center gap-2 px-2 py-1 rounded-md hover:bg-white/10 text-[12px] transition-colors min-w-0"
+          title="Click for Meeting ID & Invite Link"
         >
-          <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-          <Info className="w-3.5 h-3.5 text-zinc-400" />
+          <Clock className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+          <span className="font-medium truncate">{meeting.topic}</span>
+          <span className="hidden sm:inline text-[11px] text-zinc-400 tabular-nums">
+            ({elapsed})
+          </span>
         </button>
 
-        <div className="min-w-0">
-          <h1 className="text-[13px] sm:text-[14px] font-semibold truncate">
-            {meeting.topic}
-          </h1>
-          <div className="text-[11px] text-zinc-400 flex items-center gap-2">
-            <span className="font-mono">{meeting.formatted_meeting_number}</span>
-            <span>•</span>
-            <span className="tabular-nums text-emerald-400">{elapsed}</span>
-          </div>
-        </div>
-
         {infoOpen && (
-          <div className="absolute left-0 top-12 w-80 rounded-2xl bg-[#1E1F24] border border-white/15 shadow-2xl p-4 z-50 animate-dropdown-fade">
+          <div className="absolute left-0 top-9 w-80 rounded-xl bg-[#242528] border border-white/15 shadow-2xl p-4 z-50 animate-dropdown-fade">
             <div className="text-[14px] font-bold text-white mb-3">{meeting.topic}</div>
             <div className="space-y-2 text-[12px]">
               <div className="flex justify-between">
@@ -103,7 +97,7 @@ export function MeetingTopBar({
                       setCopiedId(true);
                       setTimeout(() => setCopiedId(false), 1800);
                     }}
-                    className="px-2.5 py-1.5 rounded-lg bg-[#0B5CFF] text-white text-[11px] font-semibold"
+                    className="px-2.5 py-1.5 rounded-lg bg-[#0D6BDE] text-white text-[11px] font-semibold"
                   >
                     {copiedId ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   </button>
@@ -114,41 +108,49 @@ export function MeetingTopBar({
         )}
       </div>
 
-      {/* Right: View Switcher + Fullscreen */}
-      <div className="flex items-center gap-2">
-        <div className="inline-flex items-center bg-[#222328] rounded-lg p-0.5 border border-white/10">
+      {/* Right: Green Shield, My Notes, AI Sparkle, Calendar, View Switcher (matches Image 3) */}
+      <div className="flex items-center gap-2 text-zinc-300">
+        <button
+          type="button"
+          onClick={() => setInfoOpen((v) => !v)}
+          title="Meeting is encrypted"
+          className="p-1.5 rounded-md hover:bg-white/10"
+        >
+          <ShieldCheck className="w-4 h-4 text-[#22C55E]" />
+        </button>
+        <span className="hidden sm:inline-flex p-1.5 rounded-md hover:bg-white/10" title="My Notes">
+          <PenLine className="w-3.5 h-3.5" />
+        </span>
+        <span className="hidden sm:inline-flex p-1.5 rounded-md hover:bg-white/10" title="AI Companion">
+          <Sparkles className="w-3.5 h-3.5" />
+        </span>
+        <span className="hidden md:inline-flex p-1.5 rounded-md hover:bg-white/10" title="Calendar">
+          <Calendar className="w-3.5 h-3.5" />
+        </span>
+
+        <div className="inline-flex items-center bg-[#242528] rounded-md p-0.5 border border-white/10 ml-1">
           <button
             type="button"
             onClick={() => onToggleView("gallery")}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[12px] font-medium transition-colors ${
-              viewMode === "gallery" ? "bg-[#0B5CFF] text-white" : "text-zinc-300 hover:text-white"
+            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium transition-colors ${
+              viewMode === "gallery" ? "bg-[#0D6BDE] text-white" : "text-zinc-300 hover:text-white"
             }`}
           >
-            <LayoutGrid className="w-3.5 h-3.5" />
+            <LayoutGrid className="w-3 h-3" />
             <span className="hidden sm:inline">Gallery</span>
           </button>
           <button
             type="button"
             onClick={() => onToggleView("speaker")}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[12px] font-medium transition-colors ${
-              viewMode === "speaker" ? "bg-[#0B5CFF] text-white" : "text-zinc-300 hover:text-white"
+            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium transition-colors ${
+              viewMode === "speaker" ? "bg-[#0D6BDE] text-white" : "text-zinc-300 hover:text-white"
             }`}
           >
-            <Square className="w-3.5 h-3.5" />
+            <Square className="w-3 h-3" />
             <span className="hidden sm:inline">Speaker</span>
           </button>
         </div>
-
-        <button
-          type="button"
-          onClick={toggleFullscreen}
-          className="hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#222328] hover:bg-[#2C2D34] border border-white/10 text-zinc-300 hover:text-white"
-          title="Toggle fullscreen"
-          aria-label="Fullscreen"
-        >
-          <Maximize2 className="w-3.5 h-3.5" />
-        </button>
       </div>
-    </header>
+    </div>
   );
 }

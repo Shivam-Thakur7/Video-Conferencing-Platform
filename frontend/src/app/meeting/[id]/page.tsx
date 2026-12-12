@@ -2,21 +2,23 @@
 
 import React, { Suspense, useEffect, useMemo, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { AlertTriangle, ArrowLeft, RotateCcw } from "lucide-react";
+import { AlertTriangle, ArrowLeft, RotateCcw, Video } from "lucide-react";
 import { MeetingControlsBar } from "@/components/meeting/MeetingControlsBar";
 import { MeetingTopBar } from "@/components/meeting/MeetingTopBar";
 import { ParticipantTile } from "@/components/meeting/ParticipantTile";
 import { PreJoinLobby } from "@/components/meeting/PreJoinLobby";
 import {
   ChatDrawer,
+  HostToolsDrawer,
   LeaveEndModal,
   ParticipantsDrawer,
 } from "@/components/meeting/RoomDrawersAndModals";
 import { ToastContainer, useToast } from "@/components/ui/Toast";
 import { ZoomLogo } from "@/components/ui/ZoomLogo";
+import { WorkplaceShell } from "@/components/workplace/WorkplaceShell";
 import { useMeetingRoom } from "@/hooks/useMeetingRoom";
 import { api, formatZoomInvitation } from "@/lib/api";
-import type { Meeting, Participant } from "@/types/zoom";
+import type { Meeting, Participant, User } from "@/types/zoom";
 
 function MeetingRoomContent() {
   const params = useParams<{ id: string }>();
@@ -30,12 +32,20 @@ function MeetingRoomContent() {
   const paramAudioOff = searchParams.get("audio") === "off";
   const paramVideoOff = searchParams.get("video") === "off";
   const paramShare = searchParams.get("share") === "true";
+  const hasExplicitMediaParams =
+    searchParams.has("audio") || searchParams.has("video") || paramShare;
 
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [checking, setChecking] = useState(true);
   const [lookupError, setLookupError] = useState<string | null>(null);
   const [validatedMeeting, setValidatedMeeting] = useState<Meeting | null>(null);
 
   const [enteredRoom, setEnteredRoom] = useState(Boolean(paramName || paramHost));
+  const [mediaPromptDone, setMediaPromptDone] = useState(hasExplicitMediaParams);
+  const [skipMediaAcquire, setSkipMediaAcquire] = useState(
+    paramAudioOff && paramVideoOff
+  );
+  const [showNotesTip, setShowNotesTip] = useState(true);
   const [displayName, setDisplayName] = useState(
     paramName || (paramHost ? "Shivam Tiwari" : "")
   );
@@ -43,11 +53,18 @@ function MeetingRoomContent() {
   const [initialVideoOn, setInitialVideoOn] = useState(!paramVideoOff);
 
   const [viewMode, setViewMode] = useState<"gallery" | "speaker">("gallery");
-  const [activeDrawer, setActiveDrawer] = useState<"participants" | "chat" | null>(
-    null
-  );
+  const [activeDrawer, setActiveDrawer] = useState<
+    "participants" | "chat" | "host_tools" | null
+  >(null);
   const [unreadChat, setUnreadChat] = useState(0);
   const [leaveModalOpen, setLeaveModalOpen] = useState(false);
+
+  useEffect(() => {
+    api
+      .getDashboard()
+      .then((d) => setCurrentUser(d.user))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -85,8 +102,11 @@ function MeetingRoomContent() {
     isHost: paramHost,
     initialMuted,
     initialVideoOn,
+    skipMedia: skipMediaAcquire,
     autoShareScreen: paramShare,
-    enabled: Boolean(enteredRoom && validatedMeeting && !lookupError),
+    enabled: Boolean(
+      enteredRoom && mediaPromptDone && validatedMeeting && !lookupError
+    ),
     onNotice: pushToast,
   });
 
@@ -140,12 +160,9 @@ function MeetingRoomContent() {
 
   if (checking) {
     return (
-      <div className="min-h-screen bg-[#141517] text-white flex flex-col items-center justify-center gap-4">
-        <ZoomLogo tone="light" showWorkplace />
-        <div className="flex items-center gap-2.5 text-[14px] text-zinc-300">
-          <span className="w-4 h-4 border-2 border-white/25 border-t-[#0B5CFF] rounded-full animate-spin" />
-          Connecting to Zoom Meeting...
-        </div>
+      <div className="min-h-screen bg-[#222222] text-white flex flex-col items-center justify-center gap-4">
+        <span className="w-11 h-11 border-[3px] border-white/25 border-t-[#5B9BFF] rounded-full animate-spin" />
+        <p className="text-[16px] font-medium text-[#F1F1F1]">Joining Meeting...</p>
       </div>
     );
   }
@@ -204,9 +221,114 @@ function MeetingRoomContent() {
           setDisplayName(name);
           setInitialMuted(m);
           setInitialVideoOn(v);
+          setSkipMediaAcquire(m && !v);
+          setMediaPromptDone(true);
           setEnteredRoom(true);
         }}
       />
+    );
+  }
+
+  if (enteredRoom && !mediaPromptDone && validatedMeeting) {
+    return (
+      <WorkplaceShell
+        user={currentUser}
+        activeRail="meetings"
+        inMeeting
+        onSelectRail={(railId) => {
+          if (railId === "home" || railId === "meetings") {
+            router.push("/workspace");
+          }
+        }}
+      >
+        <div className="relative h-full bg-[#0C0C0C] flex items-center justify-center p-4 overflow-hidden select-none">
+          {/* Top-right Introducing My Notes callout (matches Image 2) */}
+          {showNotesTip && (
+            <div className="hidden sm:block absolute top-2 right-5 z-20 w-[300px] rounded-[10px] bg-[#1F1F21] border border-white/15 p-4 text-left shadow-2xl">
+              <div className="text-[13px] font-semibold text-[#E2E4E9] leading-snug">
+                Introducing My Notes — and a new home for Zoom AI
+              </div>
+              <p className="mt-1.5 text-[12px] text-[#9EA4AE] leading-relaxed">
+                All your AI features are in the top right, with clearer indicators when transcription is on.
+              </p>
+              <div className="mt-3 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setShowNotesTip(false)}
+                  className="h-7 px-3 rounded-[6px] bg-[#0E72ED] hover:bg-[#0B5CFF] text-white text-[12px] font-semibold"
+                >
+                  Got it
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Centered Media Permission Prompt Modal (matches Image 2) */}
+          <div className="w-full max-w-[460px] rounded-[14px] bg-[#222222] border border-white/10 shadow-[0_24px_60px_rgba(0,0,0,0.65)] px-7 py-7 text-center">
+            <div className="w-[152px] h-[126px] mx-auto rounded-[12px] bg-[#F4F6FA] relative overflow-hidden flex items-center justify-center">
+              <svg viewBox="0 0 152 126" className="w-full h-full" aria-hidden="true">
+                <rect x="0" y="0" width="152" height="126" rx="12" fill="#F4F6FA" />
+                <rect x="18" y="34" width="38" height="28" rx="7" fill="#5D9DF5" />
+                <path d="M30 43h10v10H30zm11 2 5-3v12l-5-3z" fill="#ffffff" />
+                <circle cx="67" cy="27" r="11" fill="#185AE6" />
+                <rect x="64" y="21" width="6" height="9" rx="3" fill="#ffffff" />
+                <rect x="85" y="14" width="56" height="36" rx="4" fill="#1C2331" />
+                <rect x="89" y="18" width="15" height="9" rx="1.5" fill="#F09A6A" />
+                <rect x="106" y="18" width="15" height="9" rx="1.5" fill="#639CF8" />
+                <rect x="123" y="18" width="14" height="9" rx="1.5" fill="#92D09E" />
+                <rect x="89" y="29" width="15" height="9" rx="1.5" fill="#B593E8" />
+                <rect x="106" y="29" width="15" height="9" rx="1.5" fill="#F5C36A" />
+                <rect x="123" y="29" width="14" height="9" rx="1.5" fill="#5DBCB6" />
+                <rect x="34" y="84" width="84" height="3" rx="1.5" fill="#475569" />
+                <path d="M48 87l-4 32M104 87l4 32" stroke="#94A3B8" strokeWidth="2.5" />
+                <circle cx="71" cy="54" r="7" fill="#D9986A" />
+                <path d="M62 66c0-4 18-4 18 0l4 20H58z" fill="#1F2937" />
+                <rect x="82" y="70" width="22" height="14" rx="2" fill="#CBD5E1" />
+              </svg>
+            </div>
+
+            <h2 className="mt-5 text-[17px] font-bold text-white">
+              Do you want people to see you in the meeting?
+            </h2>
+            <p className="mt-1.5 text-[13px] text-[#A4AAB4]">
+              You can still turn off your microphone and camera anytime in the meeting
+            </p>
+
+            <div className="mt-5 flex flex-col items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setInitialMuted(false);
+                  setInitialVideoOn(true);
+                  setSkipMediaAcquire(false);
+                  setMediaPromptDone(true);
+                }}
+                className="inline-flex items-center justify-center gap-2 h-[38px] px-5 rounded-[10px] bg-[#0E72ED] hover:bg-[#0B5CFF] text-white text-[13px] font-semibold transition-colors"
+              >
+                <Video className="w-4 h-4" />
+                Use microphone and camera
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setInitialMuted(true);
+                  setInitialVideoOn(false);
+                  setSkipMediaAcquire(true);
+                  setMediaPromptDone(true);
+                }}
+                className="text-[13px] font-medium text-[#4E9BFF] hover:underline"
+              >
+                Continue without microphone and camera
+              </button>
+            </div>
+          </div>
+
+          {/* Bottom-left participant badge (matches Image 2) */}
+          <div className="absolute left-3 bottom-2 px-2 py-0.5 rounded bg-black/75 text-[11px] font-medium text-zinc-200 uppercase">
+            {displayName || "Shivam Tiwari"}
+          </div>
+        </div>
+      </WorkplaceShell>
     );
   }
 
@@ -225,7 +347,30 @@ function MeetingRoomContent() {
     : [];
 
   return (
-    <div className="h-screen flex flex-col bg-[#141517] overflow-hidden select-none">
+    <WorkplaceShell
+      user={currentUser}
+      activeRail="meetings"
+      inMeeting
+      onSelectRail={(railId) => {
+        if (railId === "chat") {
+          setActiveDrawer((d) => (d === "chat" ? null : "chat"));
+        } else if (railId === "contacts") {
+          setActiveDrawer((d) => (d === "participants" ? null : "participants"));
+        } else if (railId === "more") {
+          if (paramHost || room.selfParticipant?.role === "host") {
+            setActiveDrawer((d) => (d === "host_tools" ? null : "host_tools"));
+          }
+        } else {
+          setLeaveModalOpen(true);
+        }
+      }}
+      onOpenSettings={() => {
+        if (paramHost || room.selfParticipant?.role === "host") {
+          setActiveDrawer((d) => (d === "host_tools" ? null : "host_tools"));
+        }
+      }}
+    >
+      <div className="h-full flex flex-col bg-[#141517] overflow-hidden select-none">
       {room.meeting && (
         <MeetingTopBar
           meeting={room.meeting}
@@ -333,9 +478,19 @@ function MeetingRoomContent() {
 
         {activeDrawer === "chat" && (
           <ChatDrawer
+            meetingTitle={
+              room.meeting?.topic || validatedMeeting?.topic || "Zoom Meeting"
+            }
             messages={room.messages}
             onSend={room.sendChatMessage}
             onClose={() => setActiveDrawer(null)}
+          />
+        )}
+
+        {activeDrawer === "host_tools" && (
+          <HostToolsDrawer
+            onClose={() => setActiveDrawer(null)}
+            onMuteAll={room.muteAll}
           />
         )}
       </div>
@@ -362,7 +517,6 @@ function MeetingRoomContent() {
           await navigator.clipboard.writeText(formatZoomInvitation(room.meeting));
           pushToast("Meeting invitation copied", "info");
         }}
-        onMuteAll={room.muteAll}
         onLeaveOrEnd={() => setLeaveModalOpen(true)}
       />
 
@@ -382,6 +536,7 @@ function MeetingRoomContent() {
 
       <ToastContainer toasts={toasts} onDismiss={dismiss} position="top-center" />
     </div>
+    </WorkplaceShell>
   );
 }
 

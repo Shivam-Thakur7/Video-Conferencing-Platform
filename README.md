@@ -76,13 +76,16 @@ erDiagram
 │   ├── render.yaml           # Render Web Service blueprint
 │   └── requirements.txt
 ├── frontend/
+│   ├── public/zoom-assets/   # Cached Zoom marketing & UI media assets
 │   ├── src/
-│   │   ├── app/              # Next.js App Router pages (/, /join, /meeting/[id])
+│   │   ├── app/              # Next.js App Router pages (/, /workspace, /join, /meeting/[id])
 │   │   ├── components/
-│   │   │   ├── dashboard/    # TopNavbar, ActionTileGrid, ClockOverviewCard, MeetingCard, Modals
+│   │   │   ├── dashboard/    # ActionTileGrid, ClockOverviewCard, MeetingCard, Modals
+│   │   │   ├── landing/      # zoom.com LandingNavbar, HeroCarousel, MyNotes, Platform, Footer
 │   │   │   ├── meeting/      # PreJoinLobby, MeetingTopBar, ParticipantTile, Controls, Drawers
+│   │   │   ├── workplace/    # WorkplaceShell (52px top bar + 64px left icon rail)
 │   │   │   └── ui/           # ZoomLogo, Modal, Avatar, Toast
-│   │   ├── config/zoomData.ts# Data-driven arrays driving nav, tiles, toggles & reactions
+│   │   ├── config/           # Data-driven arrays (zoomData.ts, zoomLandingData.ts)
 │   │   ├── hooks/            # useMeetingRoom.ts (WebRTC + WebSocket state machine)
 │   │   ├── lib/api.ts        # Typed API client & invite/URL parsers
 │   │   └── types/zoom.ts     # Shared TypeScript interfaces

@@ -17,6 +17,7 @@ interface UseMeetingRoomArgs {
   isHost: boolean;
   initialMuted: boolean;
   initialVideoOn: boolean;
+  skipMedia?: boolean;
   autoShareScreen?: boolean;
   enabled: boolean;
   onNotice: (text: string, type?: "success" | "error" | "info") => void;
@@ -32,6 +33,7 @@ export function useMeetingRoom({
   isHost,
   initialMuted,
   initialVideoOn,
+  skipMedia = false,
   autoShareScreen = false,
   enabled,
   onNotice,
@@ -202,7 +204,9 @@ export function useMeetingRoom({
         setMeeting(detail);
         setMessages(detail.messages || []);
 
-        const stream = await acquireLocalMedia(!initialMuted, initialVideoOn);
+        const stream = skipMedia
+          ? null
+          : await acquireLocalMedia(!initialMuted, initialVideoOn);
         if (cancelled) {
           stream?.getTracks().forEach((t) => t.stop());
           return;
@@ -331,6 +335,7 @@ export function useMeetingRoom({
     enabled,
     initialMuted,
     initialVideoOn,
+    skipMedia,
     initiateOffer,
     isHost,
     meetingNumber,

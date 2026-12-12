@@ -107,7 +107,7 @@ export function ScheduleModal({
       subtitle="Auto-generate a Meeting ID and shareable Zoom invite link"
       maxWidthClass="max-w-[540px]"
     >
-      <form onSubmit={handleSubmit} className="space-y-4 max-h-[75vh] overflow-y-auto pr-1">
+      <form onSubmit={handleSubmit} className="space-y-3">
         <div>
           <label
             htmlFor="schedule-topic"
@@ -121,7 +121,7 @@ export function ScheduleModal({
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
             placeholder="e.g. Sprint Review & Demo"
-            className="w-full h-[40px] px-3.5 rounded-[12px] border border-[#C1C6CE] text-[14px] text-[#222325] focus:outline-none focus:border-[#0D6BDE] focus:ring-2 focus:ring-[#0D6BDE]/20"
+            className="w-full h-[38px] px-3.5 rounded-[12px] border border-[#C1C6CE] text-[14px] text-[#222325] focus:outline-none focus:border-[#0D6BDE] focus:ring-2 focus:ring-[#0D6BDE]/20"
             required
           />
         </div>
@@ -157,7 +157,7 @@ export function ScheduleModal({
               type="datetime-local"
               value={startLocal}
               onChange={(e) => setStartLocal(e.target.value)}
-              className="w-full h-[40px] px-3 rounded-[12px] border border-[#C1C6CE] text-[13px] text-[#222325] focus:outline-none focus:border-[#0D6BDE]"
+              className="w-full h-[38px] px-3 rounded-[12px] border border-[#C1C6CE] text-[13px] text-[#222325] focus:outline-none focus:border-[#0D6BDE]"
               required
             />
           </div>
@@ -173,7 +173,7 @@ export function ScheduleModal({
               id="schedule-duration"
               value={duration}
               onChange={(e) => setDuration(Number(e.target.value))}
-              className="w-full h-[40px] px-3 rounded-[12px] border border-[#C1C6CE] text-[13px] text-[#222325] bg-white focus:outline-none focus:border-[#0D6BDE]"
+              className="w-full h-[38px] px-3 rounded-[12px] border border-[#C1C6CE] text-[13px] text-[#222325] bg-white focus:outline-none focus:border-[#0D6BDE]"
             >
               {DURATION_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -196,7 +196,7 @@ export function ScheduleModal({
               id="schedule-timezone"
               value={timezone}
               onChange={(e) => setTimezone(e.target.value)}
-              className="w-full h-[40px] px-3 rounded-[12px] border border-[#C1C6CE] text-[13px] text-[#222325] bg-white focus:outline-none focus:border-[#0D6BDE]"
+              className="w-full h-[38px] px-3 rounded-[12px] border border-[#C1C6CE] text-[13px] text-[#222325] bg-white focus:outline-none focus:border-[#0D6BDE]"
             >
               {TIMEZONE_OPTIONS.map((tz) => (
                 <option key={tz} value={tz}>
@@ -219,13 +219,13 @@ export function ScheduleModal({
               type="text"
               value={passcode}
               onChange={(e) => setPasscode(e.target.value)}
-              className="w-full h-[40px] px-3.5 rounded-[12px] border border-[#C1C6CE] text-[13px] font-mono text-[#222325] focus:outline-none focus:border-[#0D6BDE]"
+              className="w-full h-[38px] px-3.5 rounded-[12px] border border-[#C1C6CE] text-[13px] font-mono text-[#222325] focus:outline-none focus:border-[#0D6BDE]"
             />
           </div>
         </div>
 
         {/* Meeting ID Radio + Recurring */}
-        <div className="rounded-xl bg-[#F4F6FA] border border-[#E2E6EC] p-3.5 space-y-2.5">
+        <div className="rounded-xl bg-[#F4F6FA] border border-[#E2E6EC] p-3 space-y-2">
           <div className="text-[12px] font-semibold text-[#5E6670] uppercase tracking-wider">
             Meeting ID
           </div>
@@ -271,7 +271,7 @@ export function ScheduleModal({
             {SCHEDULE_SETTINGS_TOGGLES.map((item) => (
               <label
                 key={item.key}
-                className="flex items-start gap-2.5 p-2.5 rounded-xl border border-[#E5E8EE] hover:bg-[#F8FAFC] cursor-pointer"
+                className="flex items-start gap-2.5 p-2 rounded-xl border border-[#E5E8EE] hover:bg-[#F8FAFC] cursor-pointer"
               >
                 <input
                   type="checkbox"

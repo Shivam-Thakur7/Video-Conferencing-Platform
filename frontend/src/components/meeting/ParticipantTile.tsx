@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import { Hand, Mic, MicOff, Monitor, Crown } from "lucide-react";
-import { Avatar } from "@/components/ui/Avatar";
+import { Hand, Mic, MicOff, Monitor } from "lucide-react";
+import { getInitials } from "@/components/ui/Avatar";
 import type { Participant } from "@/types/zoom";
 
 interface ParticipantTileProps {
@@ -37,14 +37,16 @@ export function ParticipantTile({
   const showVideo =
     (participant.is_video_on || participant.is_screen_sharing) && hasLiveVideoTrack;
 
+  const initial = getInitials(participant.display_name).slice(0, 1);
+
   return (
     <div
-      className={`relative rounded-[14px] overflow-hidden bg-[#222328] border transition-all duration-150 flex items-center justify-center select-none ${
+      className={`relative rounded-[8px] overflow-hidden bg-[#1D1E20] border transition-all duration-150 flex items-center justify-center select-none ${
         participant.is_screen_sharing
           ? "border-[#22C55E]"
           : isSpeaking && !participant.is_muted
           ? "border-[#22C55E] animate-speaking"
-          : "border-white/10"
+          : "border-transparent"
       } ${compact ? "aspect-video" : "w-full h-full min-h-[190px]"}`}
     >
       {showVideo ? (
@@ -60,8 +62,13 @@ export function ParticipantTile({
           }`}
         />
       ) : (
-        <div className="flex flex-col items-center justify-center gap-2 p-4">
-          <Avatar name={participant.display_name} size={compact ? "md" : "xl"} />
+        /* Square teal avatar box matching Image 3 of app.zoom.us/wc/ */
+        <div
+          className={`flex items-center justify-center rounded-[4px] bg-[#007B83] text-white font-medium select-none ${
+            compact ? "w-12 h-12 text-[20px]" : "w-[74px] h-[74px] text-[34px]"
+          }`}
+        >
+          {initial}
         </div>
       )}
 
@@ -84,20 +91,17 @@ export function ParticipantTile({
         )}
       </div>
 
-      {/* Bottom-left translucent name pill (matches zoom.com meeting preview) */}
-      <div className="absolute bottom-2.5 left-2.5 max-w-[85%] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0F1115]/75 backdrop-blur-md text-white text-[12px] font-medium border border-white/10">
+      {/* Bottom-left compact dark tag matching Image 3 */}
+      <div className="absolute bottom-2 left-2 max-w-[85%] inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[4px] bg-[#0B0B0D]/80 text-white text-[12px] font-normal">
         {participant.is_muted ? (
           <MicOff className="w-3.5 h-3.5 text-[#EF4444] shrink-0" />
         ) : (
           <Mic className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
         )}
-        <span className="truncate">
+        <span className="truncate uppercase tracking-tight">
           {participant.display_name}
-          {isLocal ? " (You)" : ""}
+          {isLocal ? "" : ""}
         </span>
-        {participant.role === "host" && (
-          <Crown className="w-3 h-3 text-amber-400 shrink-0" aria-label="Host" />
-        )}
       </div>
     </div>
   );

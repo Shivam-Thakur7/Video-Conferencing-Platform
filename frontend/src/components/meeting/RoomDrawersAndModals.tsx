@@ -2,12 +2,16 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import {
+  ChevronRight,
   Crown,
   Hand,
+  MessageSquare,
   Mic,
   MicOff,
+  Paperclip,
   Search,
   Send,
+  Smile,
   UserMinus,
   UserPlus,
   Video,
@@ -17,6 +21,151 @@ import {
 import { Avatar } from "@/components/ui/Avatar";
 import { Modal } from "@/components/ui/Modal";
 import type { ChatMessage, Participant } from "@/types/zoom";
+
+export function HostToolsDrawer({
+  onClose,
+  onMuteAll,
+}: {
+  onClose: () => void;
+  onMuteAll: () => void;
+}) {
+  const [waitingRoom, setWaitingRoom] = useState(false);
+  const [lockMeeting, setLockMeeting] = useState(false);
+  const [perms, setPerms] = useState({
+    unmuteSelf: true,
+    startVideo: true,
+    chat: true,
+    renameSelf: true,
+    language: true,
+  });
+
+  const toggleAllOff = () => {
+    setPerms({
+      unmuteSelf: false,
+      startVideo: false,
+      chat: false,
+      renameSelf: false,
+      language: false,
+    });
+  };
+
+  return (
+    <aside className="w-full sm:w-[320px] bg-[#1E1F22] border-l border-white/10 text-white flex flex-col shrink-0 z-20">
+      <div className="h-11 px-4 border-b border-white/10 flex items-center justify-between">
+        <span className="text-[14px] font-semibold">Host tools</span>
+        <button
+          type="button"
+          onClick={onClose}
+          className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10"
+          aria-label="Close Host tools"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+
+      <div className="flex-1 overflow-y-auto p-4 space-y-5 text-[13px]">
+        <div className="space-y-3">
+          <div className="text-[12px] font-medium text-zinc-400">Meeting controls</div>
+          <ToggleRow
+            label="Waiting room"
+            checked={waitingRoom}
+            onChange={() => setWaitingRoom((v) => !v)}
+          />
+          <ToggleRow
+            label="Lock meeting"
+            checked={lockMeeting}
+            onChange={() => setLockMeeting((v) => !v)}
+          />
+          <div className="flex items-center justify-between py-1 text-zinc-300">
+            <span>Advanced</span>
+            <ChevronRight className="w-4 h-4 text-zinc-500" />
+          </div>
+        </div>
+
+        <div className="pt-3 border-t border-white/10 space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-[12px] font-medium text-zinc-400">
+              Participant permissions
+            </span>
+            <button
+              type="button"
+              onClick={toggleAllOff}
+              className="px-2.5 py-1 rounded-md border border-white/15 bg-[#2A2B2F] hover:bg-[#34363C] text-[11px] font-medium"
+            >
+              Turn all off
+            </button>
+          </div>
+          <ToggleRow
+            label="Unmute self"
+            checked={perms.unmuteSelf}
+            onChange={() => setPerms((p) => ({ ...p, unmuteSelf: !p.unmuteSelf }))}
+          />
+          <ToggleRow
+            label="Start video"
+            checked={perms.startVideo}
+            onChange={() => setPerms((p) => ({ ...p, startVideo: !p.startVideo }))}
+          />
+          <ToggleRow
+            label="Chat"
+            checked={perms.chat}
+            onChange={() => setPerms((p) => ({ ...p, chat: !p.chat }))}
+          />
+          <ToggleRow
+            label="Rename self"
+            checked={perms.renameSelf}
+            onChange={() => setPerms((p) => ({ ...p, renameSelf: !p.renameSelf }))}
+          />
+          <ToggleRow
+            label="Update meeting language"
+            checked={perms.language}
+            onChange={() => setPerms((p) => ({ ...p, language: !p.language }))}
+          />
+        </div>
+      </div>
+
+      <div className="p-3.5 border-t border-white/10">
+        <button
+          type="button"
+          onClick={onMuteAll}
+          className="w-full h-9 rounded-lg bg-[#0D6BDE] hover:bg-[#0B5CFF] text-white text-[13px] font-semibold"
+        >
+          Mute All Participants
+        </button>
+      </div>
+    </aside>
+  );
+}
+
+function ToggleRow({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: () => void;
+}) {
+  return (
+    <div className="flex items-center justify-between py-0.5">
+      <span className="text-zinc-200">{label}</span>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        onClick={onChange}
+        className={`w-9 h-5 rounded-full transition-colors relative ${
+          checked ? "bg-[#0D6BDE]" : "bg-zinc-600"
+        }`}
+      >
+        <span
+          className={`absolute top-0.5 w-4 h-4 rounded-full bg-white transition-transform ${
+            checked ? "left-[18px]" : "left-0.5"
+          }`}
+        />
+      </button>
+    </div>
+  );
+}
 
 export function ParticipantsDrawer({
   participants,
@@ -43,8 +192,8 @@ export function ParticipantsDrawer({
   );
 
   return (
-    <aside className="w-full sm:w-[340px] bg-[#1E1F24] border-l border-white/10 text-white flex flex-col shrink-0 z-20">
-      <div className="h-12 px-4 border-b border-white/10 flex items-center justify-between">
+    <aside className="w-full sm:w-[320px] bg-[#1E1F22] border-l border-white/10 text-white flex flex-col shrink-0 z-20">
+      <div className="h-11 px-4 border-b border-white/10 flex items-center justify-between">
         <span className="text-[14px] font-semibold">
           Participants ({participants.length})
         </span>
@@ -59,14 +208,14 @@ export function ParticipantsDrawer({
       </div>
 
       <div className="p-3 border-b border-white/10">
-        <div className="flex items-center bg-[#141517] border border-white/10 rounded-xl px-3 h-9">
+        <div className="flex items-center bg-[#141517] border border-white/10 rounded-lg px-3 h-8">
           <Search className="w-3.5 h-3.5 text-zinc-400 mr-2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Find a participant"
-            className="bg-transparent text-[13px] text-white placeholder:text-zinc-500 focus:outline-none w-full"
+            className="bg-transparent text-[12px] text-white placeholder:text-zinc-500 focus:outline-none w-full"
           />
         </div>
       </div>
@@ -77,7 +226,7 @@ export function ParticipantsDrawer({
           return (
             <div
               key={p.id}
-              className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl hover:bg-white/5"
+              className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg hover:bg-white/5"
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <Avatar name={p.display_name} size="sm" />
@@ -106,7 +255,7 @@ export function ParticipantsDrawer({
                       onClick={() => onMuteParticipant(p.id)}
                       disabled={p.is_muted}
                       title={p.is_muted ? "Already muted" : "Mute participant"}
-                      className="px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 disabled:opacity-40 text-[11px] font-medium"
+                      className="px-2 py-1 rounded bg-white/10 hover:bg-white/20 disabled:opacity-40 text-[11px] font-medium"
                     >
                       Mute
                     </button>
@@ -114,7 +263,7 @@ export function ParticipantsDrawer({
                       type="button"
                       onClick={() => onRemoveParticipant(p.id)}
                       title="Remove participant"
-                      className="p-1.5 rounded-md text-red-400 hover:bg-red-500/20"
+                      className="p-1.5 rounded text-red-400 hover:bg-red-500/20"
                       aria-label={`Remove ${p.display_name}`}
                     >
                       <UserMinus className="w-3.5 h-3.5" />
@@ -141,7 +290,7 @@ export function ParticipantsDrawer({
         <button
           type="button"
           onClick={onCopyInvite}
-          className="flex-1 h-9 rounded-xl bg-white/10 hover:bg-white/15 text-[12px] font-semibold inline-flex items-center justify-center gap-1.5"
+          className="flex-1 h-8 rounded-lg bg-[#2A2B2F] hover:bg-[#34363C] text-[12px] font-semibold inline-flex items-center justify-center gap-1.5"
         >
           <UserPlus className="w-3.5 h-3.5" />
           Invite
@@ -150,7 +299,7 @@ export function ParticipantsDrawer({
           <button
             type="button"
             onClick={onMuteAll}
-            className="flex-1 h-9 rounded-xl bg-[#0B5CFF] hover:bg-[#0047D6] text-white text-[12px] font-semibold"
+            className="flex-1 h-8 rounded-lg bg-[#0D6BDE] hover:bg-[#0B5CFF] text-white text-[12px] font-semibold"
           >
             Mute All
           </button>
@@ -161,15 +310,18 @@ export function ParticipantsDrawer({
 }
 
 export function ChatDrawer({
+  meetingTitle,
   messages,
   onSend,
   onClose,
 }: {
+  meetingTitle: string;
   messages: ChatMessage[];
   onSend: (text: string) => void;
   onClose: () => void;
 }) {
   const [draft, setDraft] = useState("");
+  const [showTip, setShowTip] = useState(true);
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -184,9 +336,13 @@ export function ChatDrawer({
   };
 
   return (
-    <aside className="w-full sm:w-[340px] bg-[#1E1F24] border-l border-white/10 text-white flex flex-col shrink-0 z-20">
-      <div className="h-12 px-4 border-b border-white/10 flex items-center justify-between">
-        <span className="text-[14px] font-semibold">Meeting Chat</span>
+    <aside className="w-full sm:w-[340px] bg-[#1E1F22] border-l border-white/10 text-white flex flex-col shrink-0 z-20">
+      {/* Header matching Image 7 */}
+      <div className="h-11 px-4 border-b border-white/10 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <MessageSquare className="w-4 h-4 text-zinc-400 shrink-0" />
+          <span className="text-[13px] font-semibold truncate">{meetingTitle}</span>
+        </div>
         <button
           type="button"
           onClick={onClose}
@@ -197,48 +353,79 @@ export function ChatDrawer({
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-3.5 space-y-3">
-        {messages.length === 0 ? (
-          <div className="text-center text-[12px] text-zinc-500 pt-10">
-            Messages sent here are visible to everyone in the meeting.
+      {/* Continue the Conversation card (matches Image 7) */}
+      {showTip && (
+        <div className="m-3 rounded-xl bg-[#27292E] border border-white/10 p-3.5 space-y-2">
+          <div className="text-[12px] font-semibold text-white">
+            Continue the Conversation
           </div>
-        ) : (
-          messages.map((msg) => (
-            <div key={msg.id} className="space-y-1">
-              <div className="flex items-baseline justify-between gap-2 text-[11px]">
-                <span className="font-semibold text-[#7AA8FF]">{msg.sender_name}</span>
-                <span className="text-zinc-500">
-                  {new Date(msg.created_at).toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </span>
-              </div>
-              <div className="rounded-xl bg-[#292B32] px-3 py-2 text-[13px] text-zinc-100 break-words">
-                {msg.message_text}
-              </div>
+          <p className="text-[11px] text-zinc-400 leading-4">
+            There&apos;s now a meeting group chat named after this meeting in Team Chat.
+          </p>
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => setShowTip(false)}
+              className="px-2.5 py-1 rounded-md bg-[#0D6BDE] text-white text-[11px] font-semibold"
+            >
+              Got it
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="flex-1 overflow-y-auto px-3.5 py-2 space-y-3">
+        {messages.map((msg) => (
+          <div key={msg.id} className="space-y-1">
+            <div className="flex items-baseline justify-between gap-2 text-[11px]">
+              <span className="font-semibold text-[#4EA1FF]">{msg.sender_name}</span>
+              <span className="text-zinc-500">
+                {new Date(msg.created_at).toLocaleTimeString([], {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </span>
             </div>
-          ))
-        )}
+            <div className="rounded-lg bg-[#292B30] px-3 py-2 text-[13px] text-zinc-100 break-words">
+              {msg.message_text}
+            </div>
+          </div>
+        ))}
         <div ref={endRef} />
       </div>
 
-      <form onSubmit={handleSubmit} className="p-3 border-t border-white/10 flex gap-2">
+      {/* Composer matching Image 7 */}
+      <form onSubmit={handleSubmit} className="p-3 border-t border-white/10 space-y-2">
+        <div className="flex items-center justify-between text-[11px] text-zinc-400">
+          <span>Who can see your messages?</span>
+        </div>
+        <div className="flex items-center gap-1.5 text-[11px]">
+          <span className="text-zinc-400">to:</span>
+          <span className="px-2.5 py-0.5 rounded-md bg-[#0D6BDE] text-white font-medium">
+            Meeting Group Chat
+          </span>
+        </div>
         <input
           type="text"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           placeholder="Type message here..."
-          className="flex-1 h-9 px-3 rounded-xl bg-[#141517] border border-white/15 text-[13px] text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#0B5CFF]"
+          className="w-full h-9 px-2.5 rounded-lg bg-[#141517] border border-white/10 text-[13px] text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#0D6BDE]"
         />
-        <button
-          type="submit"
-          disabled={!draft.trim()}
-          className="w-9 h-9 rounded-xl bg-[#0B5CFF] hover:bg-[#0047D6] disabled:opacity-40 text-white flex items-center justify-center shrink-0"
-          aria-label="Send message"
-        >
-          <Send className="w-4 h-4" />
-        </button>
+        <div className="flex items-center justify-between text-zinc-400 pt-0.5">
+          <div className="flex items-center gap-2.5">
+            <Paperclip className="w-4 h-4" />
+            <Smile className="w-4 h-4" />
+          </div>
+          <button
+            type="submit"
+            disabled={!draft.trim()}
+            className="w-7 h-7 rounded-md bg-[#0D6BDE] hover:bg-[#0B5CFF] disabled:opacity-40 text-white flex items-center justify-center"
+            aria-label="Send message"
+          >
+            <Send className="w-3.5 h-3.5" />
+          </button>
+        </div>
       </form>
     </aside>
   );

@@ -10,8 +10,6 @@ import {
   Download,
   Globe,
   Grid,
-  LayoutDashboard,
-  LogIn,
   Menu,
   PlusSquare,
   Search,
@@ -21,7 +19,7 @@ import {
 } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 import { ZoomLogo } from "@/components/ui/ZoomLogo";
-import { MEET_DROPDOWN_ACTIONS, type MeetActionId } from "@/config/zoomData";
+import { type MeetActionId } from "@/config/zoomData";
 import {
   AI_MEGA_CATEGORIES,
   APP_LAUNCHER_WORKPLACE,
@@ -48,12 +46,12 @@ type ActivePopover =
   | "profile"
   | null;
 
-const MEET_ICONS: Record<MeetActionId, React.ReactNode> = {
-  join: <LogIn className="w-4 h-4 text-[#0B5CFF]" />,
-  host: <Video className="w-4 h-4 text-[#FF742E]" />,
-  schedule: <Calendar className="w-4 h-4 text-[#0B5CFF]" />,
-  pmi: <LayoutDashboard className="w-4 h-4 text-[#00053D]" />,
-};
+const LANDING_MEET_ITEMS: Array<{ id: MeetActionId | "download"; label: string }> = [
+  { id: "join", label: "Join a meeting" },
+  { id: "host", label: "Host a meeting" },
+  { id: "schedule", label: "Schedule a meeting" },
+  { id: "download", label: "Download app" },
+];
 
 export function LandingNavbar({
   user,
@@ -249,15 +247,19 @@ export function LandingNavbar({
             )}
           </div>
 
-          {/* Meet ^ Dropdown */}
+          {/* Meet ^ Dropdown — exact zoom.com 200x160 popover, 4 clean 16px semibold items */}
           <div className="relative">
             <button
               type="button"
               onClick={() => toggleMenu("meet")}
               aria-expanded={openMenu === "meet"}
               aria-haspopup="menu"
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-[8px] text-[14px] font-medium transition-colors duration-200 ${textColor} ${
-                openMenu === "meet" ? activeNavBg : hoverBg
+              className={`inline-flex items-center gap-1.5 h-[36px] px-2.5 rounded-[8px] text-[14px] font-medium transition-colors duration-200 ${textColor} ${
+                openMenu === "meet"
+                  ? scrolled
+                    ? "bg-[#E6F0FF]"
+                    : "bg-[#B4D0F8]/20"
+                  : hoverBg
               }`}
             >
               <span>Meet</span>
@@ -271,40 +273,26 @@ export function LandingNavbar({
             {openMenu === "meet" && (
               <div
                 role="menu"
-                className="absolute right-0 mt-2.5 w-64 bg-white text-[#00053D] rounded-2xl shadow-[0_18px_48px_rgba(0,5,61,0.22)] border border-[#E5E8EE] p-2 z-50 animate-dropdown-fade"
+                className="absolute left-0 mt-2.5 w-[216px] bg-white text-[#00053D] rounded-[12px] p-2 z-50 animate-dropdown-fade shadow-[0_-9px_75px_rgba(0,0,0,0.2),0_-2.01px_20px_rgba(0,0,0,0.15),0_12px_32px_rgba(0,5,61,0.18)]"
               >
-                {MEET_DROPDOWN_ACTIONS.map((action) => (
+                {LANDING_MEET_ITEMS.map((item) => (
                   <button
-                    key={action.id}
+                    key={item.id}
                     type="button"
                     role="menuitem"
                     onClick={() => {
                       setOpenMenu(null);
-                      onMeetAction(action.id);
+                      if (item.id === "download") {
+                        onOpenWorkplace();
+                      } else {
+                        onMeetAction(item.id);
+                      }
                     }}
-                    className="w-full flex items-start gap-3 px-3 py-2.5 rounded-xl text-left hover:bg-[#E6F0FF]/70 transition-colors"
+                    className="w-full h-[38px] flex items-center px-3.5 rounded-[8px] text-left text-[15px] font-semibold leading-4 whitespace-nowrap text-[#00053D] hover:bg-[#E6F0FF] transition-colors"
                   >
-                    <span className="mt-0.5 shrink-0">{MEET_ICONS[action.id]}</span>
-                    <span>
-                      <span className="block text-[14px] font-medium text-[#00053D] leading-5">
-                        {action.label}
-                      </span>
-                      <span className="block text-[11px] text-[#5E6670] leading-4">
-                        {action.description}
-                      </span>
-                    </span>
+                    {item.label}
                   </button>
                 ))}
-                <div className="mt-1 pt-1 border-t border-[#EFF2F6]">
-                  <Link
-                    href="/workspace"
-                    onClick={() => setOpenMenu(null)}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-semibold text-[#0B5CFF] hover:bg-[#E6F0FF]/70"
-                  >
-                    <LayoutDashboard className="w-4 h-4" />
-                    Open Workplace Dashboard
-                  </Link>
-                </div>
               </div>
             )}
           </div>
@@ -317,14 +305,10 @@ export function LandingNavbar({
             Support
           </a>
 
-          {/* Secondary CTA: 136x46px exact zoom_exact_specs.json */}
+          {/* Secondary CTA: exact rgb(230, 240, 255) #E6F0FF ice-blue pill matching zoom_nav_exact.json */}
           <Link
             href="/workspace"
-            className={`hidden lg:inline-flex items-center justify-center h-[46px] px-5 rounded-[12px] text-[14px] font-semibold transition-all duration-300 ${
-              scrolled
-                ? "bg-[#E6F0FF] hover:bg-[#D5E6FF] text-[#00053D]"
-                : "bg-white hover:bg-[#E6F0FF] text-[#00053D]"
-            }`}
+            className="hidden lg:inline-flex items-center justify-center h-[46px] px-5 rounded-[12px] bg-[#E6F0FF] hover:bg-[#D5E6FF] border border-[#E6F0FF] text-[#00053D] text-[14px] font-semibold leading-[14px] transition-all duration-300"
           >
             Open Workplace
           </Link>
