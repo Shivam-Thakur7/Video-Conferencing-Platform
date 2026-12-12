@@ -118,7 +118,7 @@ export function HeroCarouselSection({
                   }
                 }}
                 aria-label={card.title}
-                className={`${visibility} group relative shrink-0 w-[290px] sm:w-[270px] lg:w-[285px] h-[386px] sm:h-[360px] lg:h-[380px] rounded-[20px] overflow-hidden shadow-[0_14px_36px_rgba(0,5,61,0.16)] transition-all duration-300 ease-out hover:-translate-y-4 hover:scale-[1.03] hover:shadow-[0_28px_64px_rgba(0,5,61,0.28)] hover:z-20 focus:outline-none`}
+                className={`${visibility} group relative shrink-0 w-[290px] sm:w-[270px] lg:w-[296px] h-[386px] sm:h-[360px] lg:h-[395px] rounded-[20px] overflow-hidden shadow-[0_14px_36px_rgba(0,5,61,0.16)] transition-all duration-300 ease-out hover:-translate-y-4 hover:scale-[1.03] hover:shadow-[0_28px_64px_rgba(0,5,61,0.28)] hover:z-20 focus:outline-none`}
               >
                 <img
                   src={card.image}

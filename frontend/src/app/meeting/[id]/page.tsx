@@ -216,6 +216,7 @@ function MeetingRoomContent() {
     return (
       <PreJoinLobby
         meeting={validatedMeeting}
+        initialDisplayName={searchParams.get("prefill") || ""}
         onBack={() => router.push("/workspace")}
         onJoin={({ displayName: name, isMuted: m, isVideoOn: v }) => {
           setDisplayName(name);

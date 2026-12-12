@@ -23,6 +23,7 @@ import {
   Search,
   Star,
 } from "lucide-react";
+import { ProfilePopover } from "@/components/ui/ProfilePopover";
 import { ZoomLogo } from "@/components/ui/ZoomLogo";
 import {
   DEFAULT_MEETING_SETTINGS,
@@ -449,20 +450,10 @@ export default function ScheduleMeetingPage() {
               {userInitial}
             </button>
             {openMenu === "profile" && (
-              <div className="absolute right-0 top-[calc(100%+10px)] w-[220px] rounded-[12px] bg-white border border-[#E5E8EE] shadow-xl p-3 z-50">
-                <div className="text-[13.5px] font-semibold text-[#222325] truncate">
-                  {user?.display_name || "Shivam Tiwari"}
-                </div>
-                <div className="text-[12px] text-[#6E7680] truncate pb-2 mb-2 border-b border-[#ECEEF2]">
-                  {user?.email || "shivam.tiwari@zoomclone.local"}
-                </div>
-                <Link
-                  href="/workspace"
-                  className="block px-2 py-1.5 rounded-lg text-[13px] hover:bg-[#F3F8FF] hover:text-[#0B5CFF]"
-                >
-                  Open Workplace
-                </Link>
-              </div>
+              <ProfilePopover
+                user={user}
+                onClose={() => setOpenMenu(null)}
+              />
             )}
           </div>
         </nav>
@@ -474,12 +465,12 @@ export default function ScheduleMeetingPage() {
         <aside className="hidden lg:flex w-[300px] shrink-0 bg-[#F7F7FA] py-2 flex-col justify-start">
           <Link
             href="/workspace"
-            className="mx-2 px-4 py-2 rounded-[8px] text-[14px] text-[#232333] hover:bg-[#ECEFF5]"
+            className="mx-1.5 px-3 min-h-[32px] py-[3px] rounded-[12px] flex items-center text-[14px] text-[#232333] hover:bg-[#ECEFF5]"
           >
             Home
           </Link>
 
-          <div className="mt-2 px-6 py-1.5 text-[12px] text-[#7D828C]">
+          <div className="mt-2 px-4 py-1.5 text-[12px] text-[#7D828C]">
             My Products
           </div>
 
@@ -488,9 +479,9 @@ export default function ScheduleMeetingPage() {
               <Link
                 key={item.label}
                 href={item.href}
-                className={`mx-2 px-4 py-2 rounded-[8px] flex items-center justify-between text-[14px] transition-colors ${
+                className={`mx-1.5 px-3 min-h-[32px] py-[3px] rounded-[12px] flex items-center justify-between text-[14px] transition-colors ${
                   item.active
-                    ? "bg-[#E9F2FF] text-[#0B5CFF] font-normal"
+                    ? "bg-[#F2F8FF] text-[#0D6BDE] font-normal"
                     : "text-[#232333] hover:bg-[#ECEFF5] font-normal"
                 }`}
               >
@@ -1299,8 +1290,8 @@ export default function ScheduleMeetingPage() {
                   </div>
                 )}
 
-                {/* Sticky Bottom Save / Cancel Action Bar */}
-                <div className="pt-4 flex items-center gap-2">
+                {/* Sticky Bottom Save / Cancel Action Bar matching live Zoom */}
+                <div className="sticky bottom-0 z-20 bg-white border-t border-[#ECEEF2] h-[80px] py-6 -mx-5 sm:-mx-8 px-5 sm:px-8 flex items-center gap-2">
                   <button
                     type="submit"
                     disabled={submitting}
@@ -1308,12 +1299,13 @@ export default function ScheduleMeetingPage() {
                   >
                     {submitting ? "Saving..." : "Save"}
                   </button>
-                  <Link
-                    href="/workspace"
+                  <button
+                    type="button"
+                    onClick={() => router.push("/workspace")}
                     className="h-[32px] min-w-[73px] px-[14px] rounded-[12px] bg-[#F1F4F6] hover:bg-[#E4E9EF] text-[#0D6BDE] text-[14px] font-normal inline-flex items-center justify-center transition-colors"
                   >
                     Cancel
-                  </Link>
+                  </button>
                 </div>
               </div>
             </form>

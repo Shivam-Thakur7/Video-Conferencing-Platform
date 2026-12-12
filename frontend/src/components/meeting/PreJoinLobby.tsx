@@ -8,12 +8,18 @@ import type { Meeting } from "@/types/zoom";
 
 interface PreJoinLobbyProps {
   meeting: Meeting;
+  initialDisplayName?: string;
   onJoin: (opts: { displayName: string; isMuted: boolean; isVideoOn: boolean }) => void;
   onBack: () => void;
 }
 
-export function PreJoinLobby({ meeting, onJoin, onBack }: PreJoinLobbyProps) {
-  const [displayName, setDisplayName] = useState("");
+export function PreJoinLobby({
+  meeting,
+  initialDisplayName = "",
+  onJoin,
+  onBack,
+}: PreJoinLobbyProps) {
+  const [displayName, setDisplayName] = useState(initialDisplayName);
   const [isMuted, setIsMuted] = useState(false);
   const [isVideoOn, setIsVideoOn] = useState(true);
   const [hasCamera, setHasCamera] = useState(false);

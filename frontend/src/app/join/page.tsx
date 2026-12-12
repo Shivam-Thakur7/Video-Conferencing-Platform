@@ -14,6 +14,7 @@ import {
 import { ScheduleModal } from "@/components/dashboard/ScheduleModal";
 import { InvitePreviewModal } from "@/components/dashboard/SettingsAndInviteModals";
 import { Modal } from "@/components/ui/Modal";
+import { ProfilePopover } from "@/components/ui/ProfilePopover";
 import { ZoomLogo } from "@/components/ui/ZoomLogo";
 import { api, extractMeetingNumber } from "@/lib/api";
 import type { Meeting, User } from "@/types/zoom";
@@ -24,7 +25,6 @@ export default function StandaloneJoinPage() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [meetingInput, setMeetingInput] = useState("");
-  const [alwaysBrowser, setAlwaysBrowser] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [matched, setMatched] = useState<Meeting | null>(null);
   const [validating, setValidating] = useState(false);
@@ -46,12 +46,6 @@ export default function StandaloneJoinPage() {
       .getDashboard()
       .then((d) => setUser(d.user))
       .catch(() => {});
-    try {
-      const saved = window.localStorage.getItem("zoom_always_join_browser");
-      if (saved === "true") setAlwaysBrowser(true);
-    } catch {
-      // ignore storage errors
-    }
   }, []);
 
   useEffect(() => {
@@ -78,15 +72,6 @@ export default function StandaloneJoinPage() {
       window.removeEventListener("keydown", onKey);
     };
   }, [openMenu]);
-
-  const handleToggleAlwaysBrowser = (checked: boolean) => {
-    setAlwaysBrowser(checked);
-    try {
-      window.localStorage.setItem("zoom_always_join_browser", String(checked));
-    } catch {
-      // ignore storage errors
-    }
-  };
 
   const handleMeetingChange = async (val: string) => {
     setMeetingInput(val);
@@ -147,9 +132,8 @@ export default function StandaloneJoinPage() {
         setError(res.reason || "Invalid meeting ID. Please check and try again.");
         return;
       }
-      const displayName = user?.display_name || "Shivam Tiwari";
-      const qs = new URLSearchParams({ name: displayName });
-      if (alwaysBrowser) qs.set("from", "browser");
+      const prefill = user?.display_name || "Shivam Tiwari";
+      const qs = new URLSearchParams({ prefill });
       router.push(`/meeting/${res.meeting.meeting_number}?${qs.toString()}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to join meeting.");
@@ -162,7 +146,10 @@ export default function StandaloneJoinPage() {
   const userInitial = (user?.display_name || "S").charAt(0).toUpperCase();
 
   return (
-    <div className="min-h-screen bg-white flex flex-col justify-between text-[#232333]">
+    <div
+      style={{ fontFamily: "var(--font-portal)" }}
+      className="min-h-screen bg-white flex flex-col justify-between text-[#232333]"
+    >
       {/* Signed-in zoom.us/join header matching screenshot */}
       <header
         ref={headerRef}
@@ -172,7 +159,7 @@ export default function StandaloneJoinPage() {
           <ZoomLogo tone="blue" />
         </Link>
 
-        <nav className="flex items-center gap-4 sm:gap-6 text-[14px] font-semibold text-[#232333]">
+        <nav className="flex items-center gap-5 sm:gap-7 text-[14px] font-normal text-[#4E5566]">
           <Link
             href="/#cta"
             className="hidden sm:inline-block hover:text-[#0B5CFF] transition-colors"
@@ -301,39 +288,27 @@ export default function StandaloneJoinPage() {
               {userInitial}
             </button>
             {openMenu === "profile" && (
-              <div className="absolute right-0 top-[calc(100%+12px)] w-[228px] rounded-[12px] bg-white border border-[#E5E8EE] shadow-[0_12px_32px_rgba(0,5,61,0.14)] p-3 z-40">
-                <div className="pb-2.5 mb-2 border-b border-[#ECEEF2]">
-                  <div className="text-[14px] font-semibold text-[#222325] truncate">
-                    {user?.display_name || "Shivam Tiwari"}
-                  </div>
-                  <div className="text-[12px] text-[#6E7680] truncate">
-                    {user?.email || "shivam.tiwari@zoomclone.local"}
-                  </div>
-                </div>
-                <Link
-                  href="/workspace"
-                  className="block px-2.5 py-2 rounded-lg text-[13px] font-medium hover:bg-[#F3F8FF] hover:text-[#0B5CFF]"
-                >
-                  Open Workplace Dashboard
-                </Link>
-              </div>
+              <ProfilePopover
+                user={user}
+                onClose={() => setOpenMenu(null)}
+              />
             )}
           </div>
         </nav>
       </header>
 
-      {/* Centered 360px Join Form matching screenshot */}
+      {/* Centered Join Form matching zoom.us/join */}
       <main className="flex-1 flex flex-col items-center justify-center px-4 py-12">
-        <div className="w-full max-w-[360px]">
-          <h1 className="text-[24px] font-bold text-[#222325] text-center mb-8 tracking-[-0.3px]">
+        <div className="w-full max-w-[480px] flex flex-col items-center">
+          <h1 className="text-[24px] leading-[26.4px] font-semibold text-[#222325] text-center mb-8 tracking-[-0.01em]">
             Join Meeting
           </h1>
 
-          <form onSubmit={handleSubmit} className="space-y-3.5">
+          <form onSubmit={handleSubmit} className="w-full max-w-[360px] space-y-4">
             <div>
               <label
                 htmlFor="standalone-meeting-id"
-                className="block text-[13px] font-medium text-[#232333] mb-2"
+                className="block text-[14px] leading-[18px] font-normal text-[#232333] mb-2"
               >
                 Meeting ID or Personal Link Name
               </label>
@@ -343,12 +318,12 @@ export default function StandaloneJoinPage() {
                 value={meetingInput}
                 onChange={(e) => handleMeetingChange(e.target.value)}
                 placeholder="Enter Meeting ID or Personal Link Name"
-                className="w-full h-[40px] px-3.5 rounded-[10px] border border-[#0B5CFF]/70 text-[14px] text-[#232333] placeholder:text-[#8E95A0] focus:outline-none focus:border-[#0B5CFF] focus:ring-[3px] focus:ring-[#0B5CFF]/20 transition-shadow"
+                className="w-full h-[40px] px-4 rounded-[12px] border border-[#4B96F1] bg-white text-[15px] text-[#232333] placeholder:text-[#8E95A0] focus:outline-none focus:border-[#0D6BDE] focus:ring-[3px] focus:ring-[#0B5CFF]/15 transition-shadow"
                 autoFocus
               />
               {matched && (
-                <div className="mt-2 flex items-center gap-2 px-3 py-2 rounded-lg bg-[#E6F0FF] text-[#00053D] text-[12px]">
-                  <CheckCircle2 className="w-4 h-4 text-[#0B5CFF] shrink-0" />
+                <div className="mt-2 flex items-center gap-2 px-3 py-2 rounded-[10px] bg-[#E6F0FF] text-[#00053D] text-[12.5px]">
+                  <CheckCircle2 className="w-4 h-4 text-[#0D6BDE] shrink-0" />
                   <span className="truncate">
                     Verified: <strong>{matched.topic}</strong>
                   </span>
@@ -356,18 +331,8 @@ export default function StandaloneJoinPage() {
               )}
             </div>
 
-            <label className="flex items-center gap-2 text-[12.5px] text-[#232333] cursor-pointer select-none pt-0.5">
-              <input
-                type="checkbox"
-                checked={alwaysBrowser}
-                onChange={(e) => handleToggleAlwaysBrowser(e.target.checked)}
-                className="w-3.5 h-3.5 rounded-[3px] border-[#C1C6CE] accent-[#0B5CFF]"
-              />
-              <span>Always join from browser</span>
-            </label>
-
             {error && (
-              <div className="flex items-start gap-2 p-2.5 rounded-lg bg-red-50 border border-red-200 text-[#B91C1C] text-[12.5px]">
+              <div className="flex items-start gap-2 p-2.5 rounded-[10px] bg-[#FFF2F5] border border-[#F6AAB8] text-[#B91C1C] text-[12.5px]">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{error}</span>
               </div>
@@ -376,21 +341,21 @@ export default function StandaloneJoinPage() {
             <button
               type="submit"
               disabled={!ready || validating}
-              className={`w-full h-[40px] rounded-[10px] text-[15px] font-medium transition-colors mt-1 ${
+              className={`w-full h-[40px] rounded-[12px] text-[16px] font-normal transition-colors ${
                 ready
-                  ? "bg-[#0D6BDE] hover:bg-[#0B5CFF] text-white"
-                  : "bg-[#F2F2F7] text-[#9A9CA5] cursor-not-allowed"
+                  ? "bg-[#0D6BDE] hover:bg-[#0B5CFF] text-white font-medium"
+                  : "bg-[rgba(82,82,128,0.09)] text-[#909096] cursor-not-allowed"
               }`}
             >
               {validating ? "Joining..." : "Join"}
             </button>
           </form>
 
-          <div className="mt-10 text-center">
+          <div className="mt-12 text-center">
             <button
               type="button"
               onClick={() => setH323Open(true)}
-              className="text-[12.5px] text-[#0B5CFF] hover:underline font-medium"
+              className="text-[14px] text-[#0D6BDE] hover:underline font-normal"
             >
               Join a meeting from an H.323/SIP room system
             </button>
@@ -398,11 +363,11 @@ export default function StandaloneJoinPage() {
         </div>
       </main>
 
-      {/* Bottom centered footer matching screenshot */}
-      <footer className="py-6 px-4 text-center text-[12px] text-[#6E7680] flex flex-wrap items-center justify-center gap-x-5 gap-y-2 relative">
+      {/* Bottom centered footer matching zoom.us/join */}
+      <footer className="py-6 px-4 text-center text-[14px] text-[#6E7680] flex flex-wrap items-center justify-center gap-x-5 gap-y-2 relative">
         <span>
           © 2026 Zoom Communications, Inc. All rights reserved.{" "}
-          <Link href="/#cta" className="text-[#4E5560] hover:text-[#0B5CFF] hover:underline">
+          <Link href="/#cta" className="text-[#4E5560] hover:text-[#0D6BDE] hover:underline">
             Privacy &amp; Legal Policies
           </Link>
         </span>
@@ -411,7 +376,7 @@ export default function StandaloneJoinPage() {
           <button
             type="button"
             onClick={() => setOpenMenu((m) => (m === "lang" ? null : "lang"))}
-            className="inline-flex items-center gap-1 text-[#0B5CFF] font-medium hover:underline"
+            className="inline-flex items-center gap-1 text-[#0D6BDE] font-normal hover:underline"
           >
             <Globe className="w-3.5 h-3.5" />
             <span>{language}</span>
