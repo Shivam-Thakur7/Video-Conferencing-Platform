@@ -180,13 +180,12 @@ export default function StandaloneJoinPage() {
             Support
           </Link>
 
-          <button
-            type="button"
-            onClick={() => setScheduleOpen(true)}
+          <Link
+            href="/meeting/schedule"
             className="hidden sm:inline-block hover:text-[#0B5CFF] transition-colors"
           >
             Schedule
-          </button>
+          </Link>
 
           <Link
             href="/join"

@@ -10,9 +10,9 @@ export function ZoomLogo({ tone = "light", showWorkplace = false }: ZoomLogoProp
   return (
     <span className="inline-flex items-center gap-2 select-none">
       <svg
-        width="92"
-        height="21"
-        viewBox="0 0 112 25"
+        width="112"
+        height="23"
+        viewBox="0 4.5 100.5 20.5"
         fill="none"
         aria-label="Zoom"
         className="shrink-0"

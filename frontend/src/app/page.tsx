@@ -62,7 +62,7 @@ export default function ZoomLandingPage() {
 
   const handleMeetAction = (action: MeetActionId) => {
     if (action === "join") router.push("/join");
-    else if (action === "schedule") setScheduleOpen(true);
+    else if (action === "schedule") router.push("/meeting/schedule");
     else if (action === "host") handleInstantHost(false);
     else if (action === "pmi") handleInstantHost(true);
   };
