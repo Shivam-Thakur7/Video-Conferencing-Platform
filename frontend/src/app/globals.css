@@ -1,0 +1,139 @@
+@import "tailwindcss";
+
+:root {
+  --zoom-blue: #0b5cff;
+  --zoom-blue-hover: #0047d6;
+  --zoom-prism-blue: #0d6bde;
+  --zoom-navy: #00053d;
+  --zoom-blue-tint: #e6f0ff;
+  --zoom-orange: #ff742e;
+  --zoom-orange-hover: #f25f16;
+  --zoom-text-primary: #222325;
+  --zoom-text-secondary: #5e6670;
+  --zoom-border: #e1e5ec;
+  --zoom-surface-muted: #f4f6fa;
+  --zoom-room-bg: #141517;
+  --zoom-room-panel: #1e1f24;
+  --zoom-danger: #e02828;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: var(--font-newsreader), Newsreader, Georgia, serif;
+}
+
+/* Zoom.com exact hero multi-stop radial gradient fading into white behind product cards */
+.zoom-com-hero-bg {
+  background-color: #00031d;
+  background-image: radial-gradient(
+    400% 240% at 50% 100%,
+    #ffffff 0%,
+    #ffffff 10%,
+    #c7c5fd 16%,
+    rgba(154, 103, 250, 0.6) 21%,
+    #264cab 31%,
+    #00031d 45%,
+    #00031d 100%
+  );
+}
+
+/* Zoom Workplace /workspace hero gradient */
+.zoom-hero-gradient {
+  background-color: #00053d;
+  background-image:
+    radial-gradient(ellipse 80% 90% at 72% 100%, rgba(104, 130, 245, 0.55) 0%, transparent 65%),
+    radial-gradient(ellipse 65% 75% at 22% 85%, rgba(11, 92, 255, 0.48) 0%, transparent 60%),
+    linear-gradient(155deg, #00053d 0%, #0d1d6b 45%, #1f44b8 100%);
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes dropdownFade {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes floatReaction {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.7);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(-10px) scale(1.15);
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(-90px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-135px) scale(0.9);
+  }
+}
+
+@keyframes speakingPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 2px #22c55e, 0 0 16px rgba(34, 197, 94, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 3px #4ade80, 0 0 24px rgba(74, 222, 128, 0.55);
+  }
+}
+
+.animate-modal-pop {
+  animation: modalPop 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-dropdown-fade {
+  animation: dropdownFade 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-float-reaction {
+  animation: floatReaction 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-speaking {
+  animation: speakingPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes logoMarquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-logo-marquee {
+  animation: logoMarquee 26s linear infinite;
+}
+
+.animate-logo-marquee-paused {
+  animation-play-state: paused;
+}
+
+.zoom-bento-card {
+  background: linear-gradient(360deg, rgb(1, 16, 103), rgb(11, 92, 255));
+}
+
+.zoom-footer-bg {
+  background-color: rgb(0, 5, 61);
+  background-image: linear-gradient(346deg, rgb(0, 5, 61) 40.29%, rgb(0, 1, 17) 101.94%);
+}

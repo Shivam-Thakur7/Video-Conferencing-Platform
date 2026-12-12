@@ -1,0 +1,300 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import {
+  Crown,
+  Hand,
+  Mic,
+  MicOff,
+  Search,
+  Send,
+  UserMinus,
+  UserPlus,
+  Video,
+  VideoOff,
+  X,
+} from "lucide-react";
+import { Avatar } from "@/components/ui/Avatar";
+import { Modal } from "@/components/ui/Modal";
+import type { ChatMessage, Participant } from "@/types/zoom";
+
+export function ParticipantsDrawer({
+  participants,
+  selfId,
+  isHost,
+  onClose,
+  onMuteParticipant,
+  onRemoveParticipant,
+  onMuteAll,
+  onCopyInvite,
+}: {
+  participants: Participant[];
+  selfId?: string;
+  isHost: boolean;
+  onClose: () => void;
+  onMuteParticipant: (id: string) => void;
+  onRemoveParticipant: (id: string) => void;
+  onMuteAll: () => void;
+  onCopyInvite: () => void;
+}) {
+  const [search, setSearch] = useState("");
+  const filtered = participants.filter((p) =>
+    p.display_name.toLowerCase().includes(search.toLowerCase())
+  );
+
+  return (
+    <aside className="w-full sm:w-[340px] bg-[#1E1F24] border-l border-white/10 text-white flex flex-col shrink-0 z-20">
+      <div className="h-12 px-4 border-b border-white/10 flex items-center justify-between">
+        <span className="text-[14px] font-semibold">
+          Participants ({participants.length})
+        </span>
+        <button
+          type="button"
+          onClick={onClose}
+          className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10"
+          aria-label="Close participants panel"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+
+      <div className="p-3 border-b border-white/10">
+        <div className="flex items-center bg-[#141517] border border-white/10 rounded-xl px-3 h-9">
+          <Search className="w-3.5 h-3.5 text-zinc-400 mr-2" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Find a participant"
+            className="bg-transparent text-[13px] text-white placeholder:text-zinc-500 focus:outline-none w-full"
+          />
+        </div>
+      </div>
+
+      <div className="flex-1 overflow-y-auto p-2 space-y-1">
+        {filtered.map((p) => {
+          const isMe = p.id === selfId;
+          return (
+            <div
+              key={p.id}
+              className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl hover:bg-white/5"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Avatar name={p.display_name} size="sm" />
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 text-[13px] font-medium truncate">
+                    <span className="truncate">{p.display_name}</span>
+                    {isMe && <span className="text-[11px] text-zinc-400">(Me)</span>}
+                    {p.role === "host" && (
+                      <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">
+                        <Crown className="w-2.5 h-2.5" />
+                        Host
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                {p.is_hand_raised && (
+                  <Hand className="w-3.5 h-3.5 text-amber-400" aria-label="Hand raised" />
+                )}
+                {isHost && p.role !== "host" && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => onMuteParticipant(p.id)}
+                      disabled={p.is_muted}
+                      title={p.is_muted ? "Already muted" : "Mute participant"}
+                      className="px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 disabled:opacity-40 text-[11px] font-medium"
+                    >
+                      Mute
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onRemoveParticipant(p.id)}
+                      title="Remove participant"
+                      className="p-1.5 rounded-md text-red-400 hover:bg-red-500/20"
+                      aria-label={`Remove ${p.display_name}`}
+                    >
+                      <UserMinus className="w-3.5 h-3.5" />
+                    </button>
+                  </>
+                )}
+                {p.is_muted ? (
+                  <MicOff className="w-4 h-4 text-[#EF4444]" />
+                ) : (
+                  <Mic className="w-4 h-4 text-emerald-400" />
+                )}
+                {p.is_video_on ? (
+                  <Video className="w-4 h-4 text-zinc-300" />
+                ) : (
+                  <VideoOff className="w-4 h-4 text-zinc-500" />
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="p-3 border-t border-white/10 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={onCopyInvite}
+          className="flex-1 h-9 rounded-xl bg-white/10 hover:bg-white/15 text-[12px] font-semibold inline-flex items-center justify-center gap-1.5"
+        >
+          <UserPlus className="w-3.5 h-3.5" />
+          Invite
+        </button>
+        {isHost && (
+          <button
+            type="button"
+            onClick={onMuteAll}
+            className="flex-1 h-9 rounded-xl bg-[#0B5CFF] hover:bg-[#0047D6] text-white text-[12px] font-semibold"
+          >
+            Mute All
+          </button>
+        )}
+      </div>
+    </aside>
+  );
+}
+
+export function ChatDrawer({
+  messages,
+  onSend,
+  onClose,
+}: {
+  messages: ChatMessage[];
+  onSend: (text: string) => void;
+  onClose: () => void;
+}) {
+  const [draft, setDraft] = useState("");
+  const endRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages.length]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!draft.trim()) return;
+    onSend(draft);
+    setDraft("");
+  };
+
+  return (
+    <aside className="w-full sm:w-[340px] bg-[#1E1F24] border-l border-white/10 text-white flex flex-col shrink-0 z-20">
+      <div className="h-12 px-4 border-b border-white/10 flex items-center justify-between">
+        <span className="text-[14px] font-semibold">Meeting Chat</span>
+        <button
+          type="button"
+          onClick={onClose}
+          className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10"
+          aria-label="Close chat panel"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+
+      <div className="flex-1 overflow-y-auto p-3.5 space-y-3">
+        {messages.length === 0 ? (
+          <div className="text-center text-[12px] text-zinc-500 pt-10">
+            Messages sent here are visible to everyone in the meeting.
+          </div>
+        ) : (
+          messages.map((msg) => (
+            <div key={msg.id} className="space-y-1">
+              <div className="flex items-baseline justify-between gap-2 text-[11px]">
+                <span className="font-semibold text-[#7AA8FF]">{msg.sender_name}</span>
+                <span className="text-zinc-500">
+                  {new Date(msg.created_at).toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </span>
+              </div>
+              <div className="rounded-xl bg-[#292B32] px-3 py-2 text-[13px] text-zinc-100 break-words">
+                {msg.message_text}
+              </div>
+            </div>
+          ))
+        )}
+        <div ref={endRef} />
+      </div>
+
+      <form onSubmit={handleSubmit} className="p-3 border-t border-white/10 flex gap-2">
+        <input
+          type="text"
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder="Type message here..."
+          className="flex-1 h-9 px-3 rounded-xl bg-[#141517] border border-white/15 text-[13px] text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#0B5CFF]"
+        />
+        <button
+          type="submit"
+          disabled={!draft.trim()}
+          className="w-9 h-9 rounded-xl bg-[#0B5CFF] hover:bg-[#0047D6] disabled:opacity-40 text-white flex items-center justify-center shrink-0"
+          aria-label="Send message"
+        >
+          <Send className="w-4 h-4" />
+        </button>
+      </form>
+    </aside>
+  );
+}
+
+export function LeaveEndModal({
+  open,
+  isHost,
+  onClose,
+  onLeave,
+  onEndAll,
+}: {
+  open: boolean;
+  isHost: boolean;
+  onClose: () => void;
+  onLeave: () => void;
+  onEndAll: () => void;
+}) {
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={isHost ? "End or Leave Meeting?" : "Leave Meeting?"}
+      subtitle={
+        isHost
+          ? "To keep this meeting running for others, assign another host or simply leave."
+          : "You can rejoin anytime while the meeting is still active."
+      }
+      dark
+      maxWidthClass="max-w-[400px]"
+    >
+      <div className="space-y-2.5">
+        {isHost && (
+          <button
+            type="button"
+            onClick={onEndAll}
+            className="w-full h-10 rounded-xl bg-[#E02828] hover:bg-[#C81E1E] text-white text-[14px] font-semibold transition-colors"
+          >
+            End Meeting for All
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={onLeave}
+          className="w-full h-10 rounded-xl bg-white/10 hover:bg-white/15 text-white text-[14px] font-medium transition-colors"
+        >
+          Leave Meeting
+        </button>
+        <button
+          type="button"
+          onClick={onClose}
+          className="w-full h-9 rounded-xl text-zinc-400 hover:text-white text-[13px]"
+        >
+          Cancel
+        </button>
+      </div>
+    </Modal>
+  );
+}

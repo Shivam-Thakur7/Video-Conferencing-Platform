@@ -1,0 +1,39 @@
+# STEPS.md — Zoom Clone Development & Resume Tracker
+
+> This file tracks architecture decisions, exact design tokens extracted from `https://www.zoom.com/` and `https://app.zoom.us/wc/`, and step-by-step progress so any AI agent or developer can resume seamlessly.
+
+## 1. Confirmed Requirements & Architecture Decisions
+- **UI Aesthetic:** Zoom Workplace Web App + `zoom.com` header hybrid (`78px` dark-navy/gradient-ready top bar with `Meet v` dropdown + Zoom Workplace Home action tiles, live clock, Upcoming & Recent Meetings).
+- **Meeting Room:** Full interactive WebRTC (`RTCPeerConnection` mesh) + FastAPI WebSocket room (`/ws/meetings/{meeting_number}`), supporting live multi-tab audio/video/screen-share, in-meeting persisted chat, reactions, raise hand, and Host Controls (Mute, Mute All, Remove Participant, End Meeting for All).
+- **Deployment Target:** Frontend (`frontend/`) on Vercel + Backend (`backend/`) FastAPI & SQLite on Render / Railway.
+- **Auth Model:** No login required; default user (`Shivam Tiwari`, `ST`, PMI `842-519-3041`) assumed logged in, with editable profile/settings drawer.
+
+## 2. Extracted Zoom Design Tokens (via Playwright DevTools Inspection)
+- **Fonts:** `Inter` (UI/body, `14px`/`16px`, weights `400/500/600/700`), `Newsreader` (Hero display headings, `54px`, weight `500`, line-height `60.48px`).
+- **Colors:**
+  - Zoom Brand Blue: `#0B5CFF` (`rgb(11, 92, 255)`)
+  - Prism Primary Action Blue: `#0D6BDE` (`rgb(13, 107, 222)`)
+  - Deep Navy Ink: `#00053D` (`rgb(0, 5, 61)`)
+  - Soft Blue Tint: `#E6F0FF` (`rgb(230, 240, 255)`)
+  - Workplace New Meeting Orange: `#FF742E`
+  - Prism Text Primary: `#222325` (`rgb(34, 35, 37)`)
+  - Prism Button Secondary Border: `#939BA4` (`rgb(147, 155, 164)`), Surface `#F1F4F6`
+  - Meeting Room Canvas: `#141517` / `#1A1B1E`, Panel Surface: `#222328`, Destructive Red: `#E02828`
+- **Radii & Transitions:**
+  - Nav links: `border-radius: 12px`, `transition: background 0.15s`
+  - Primary/Secondary buttons: `border-radius: 10px–12px`, `height: 40px–46px`
+  - Inputs: `border-radius: 12px`, `height: 40px`, `border: 1px solid #C1C6CE`, focus `#0D6BDE`
+  - Modals/Dropdowns: `border-radius: 16px`, elevated shadow
+
+## 3. Execution Steps
+- [x] **Step 0:** Inspect `zoom.com` and `app.zoom.us/wc/join` via Playwright, capture screenshots & CSS tokens.
+- [x] **Step 1:** Initialize `STEPS.md` and workspace structure (`backend/`, `frontend/`).
+- [x] **Step 2:** Implement FastAPI backend (`backend/app/`) with SQLite schema (`users`, `meetings`, `meeting_occurrences`, `meeting_participants`, `meeting_messages`), seed data, REST APIs, and WebSocket room/WebRTC signaling manager.
+- [x] **Step 3:** Add and run `pytest` backend unit + integration + WebSocket tests (4/4 passed).
+- [x] **Step 4:** Scaffold Next.js App Router SPA (`frontend/`) with Tailwind CSS, Google Fonts (`Inter`, `Newsreader`), reusable UI primitives, and data-driven Zoom config arrays.
+- [x] **Step 5:** Implement Landing Dashboard (Top Navbar + Meet dropdown + Action Tiles + Live Clock + Upcoming/Recent Meetings), Instant Meeting, Join Meeting (ID or link validation + Display Name), and Schedule Meeting flows.
+- [x] **Step 6:** Implement Live Meeting Room (`/meeting/[id]`) with local camera/mic/screen-share, multi-tab WebRTC + WebSocket sync, Participants drawer + Host Controls (Mute All, Remove), Chat drawer, Reactions, and End/Leave modal.
+- [x] **Step 7:** Run Playwright E2E verification across Dashboard, Instant Create, Join Validation, Schedule, and 2-tab Live Meeting Room + Host Controls (0 console/page errors).
+- [x] **Step 8:** Write comprehensive `README.md` (setup, architecture, DB schema diagram, deployment instructions for Vercel + Render/Railway) and verify clean builds.
+- [x] **Step 9:** Separate `/` (`zoom.com` exact landing page replica with all 8 sections, scroll-reactive navbar, product carousel, My Notes spotlight, analyst cards, platform tabs, marquee & ratings, expanding customer stories, bento news, footer, and `Meet v` flows) from `/workspace` (Zoom Workplace Dashboard), verified via `npm run build` and Playwright E2E checks (0 console/page errors).
+- [x] **Step 10:** Deep DevTools asset & geometry pass on `zoom.com` (`zoom_deep_audit.json`, `zoom_lower_assets.json`): cached official images/video/SVGs into `frontend/public/zoom-assets/`, matched exact radial hero fade, mega-menus (`Products`, `AI`, `Solutions`), typography (`Newsreader` 54px/46px/32px/20px, `Inter` 18px/16px/14px), exact bento/story/button dimensions, and fixed mega-menu pointer-events boundary; verified visually across 10 Playwright screenshots with 0 console/page errors.
