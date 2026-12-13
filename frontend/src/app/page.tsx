@@ -41,7 +41,7 @@ export default function ZoomLandingPage() {
 
   const handleInstantHost = async (usePmi = false) => {
     try {
-      const hostName = user?.display_name || "Shivam Tiwari";
+      const hostName = user?.display_name || "Shivam Thakur";
       const created = await api.createMeeting({
         topic: usePmi
           ? `${hostName}'s Personal Meeting Room`
@@ -100,7 +100,7 @@ export default function ZoomLandingPage() {
       <JoinModal
         open={joinOpen}
         onClose={() => setJoinOpen(false)}
-        defaultDisplayName={user?.display_name || "Shivam Tiwari"}
+        defaultDisplayName={user?.display_name || "Shivam Thakur"}
         onJoinedRedirect={({ meetingNumber, displayName, muteAudio, videoOff }) => {
           setJoinOpen(false);
           const qs = new URLSearchParams({
@@ -115,7 +115,7 @@ export default function ZoomLandingPage() {
       <ScheduleModal
         open={scheduleOpen}
         onClose={() => setScheduleOpen(false)}
-        defaultHostName={user?.display_name || "Shivam Tiwari"}
+        defaultHostName={user?.display_name || "Shivam Thakur"}
         defaultPmiFormatted={user?.formatted_pmi || "842 519 3041"}
         onScheduled={(created) => {
           setPreviewMeeting(created);
@@ -130,7 +130,7 @@ export default function ZoomLandingPage() {
           await api.startMeeting(meeting.meeting_number).catch(() => {});
           const qs = new URLSearchParams({
             host: "true",
-            name: user?.display_name || "Shivam Tiwari",
+            name: user?.display_name || "Shivam Thakur",
           });
           router.push(`/meeting/${meeting.meeting_number}?${qs.toString()}`);
         }}

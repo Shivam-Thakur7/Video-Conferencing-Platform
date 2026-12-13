@@ -124,7 +124,7 @@ def test_participants_host_controls_and_websocket_sync(client: TestClient):
 
     host = client.post(
         f"/api/meetings/{num}/join",
-        json={"display_name": "Shivam Tiwari", "is_host": True, "is_muted": False, "is_video_on": True},
+        json={"display_name": "Shivam Thakur", "is_host": True, "is_muted": False, "is_video_on": True},
     ).json()
     guest = client.post(
         f"/api/meetings/{num}/join",
@@ -166,3 +166,54 @@ def test_participants_host_controls_and_websocket_sync(client: TestClient):
 
     val_after = client.get(f"/api/meetings/validate/{num}").json()
     assert val_after["valid"] is False
+
+
+def test_host_controls_lock_and_permissions(client: TestClient):
+    created = client.post(
+        "/api/meetings",
+        json={"topic": "Admin Control Test", "meeting_type": 1, "duration_minutes": 45},
+    ).json()
+    num = created["meeting_number"]
+
+    host = client.post(
+        f"/api/meetings/{num}/join",
+        json={"display_name": "Shivam Thakur", "is_host": True, "is_muted": False, "is_video_on": True},
+    ).json()
+    guest = client.post(
+        f"/api/meetings/{num}/join",
+        json={"display_name": "Priya Nair", "is_host": False, "is_muted": False, "is_video_on": True},
+    ).json()
+
+    with client.websocket_connect(f"/ws/meetings/{num}?participant_id={host['id']}") as ws_host:
+        ws_host.receive_json()
+        with client.websocket_connect(f"/ws/meetings/{num}?participant_id={guest['id']}") as ws_guest:
+            init_g = ws_guest.receive_json()
+            assert init_g["host_controls"]["allow_chat"] is True
+            ws_host.receive_json()  # peer_joined
+
+            # Host disables chat, unmute, video, and locks meeting
+            ws_host.send_json(
+                {
+                    "type": "host_controls_update",
+                    "controls": {
+                        "lock_meeting": True,
+                        "allow_chat": False,
+                        "allow_unmute": False,
+                        "allow_video": False,
+                    },
+                }
+            )
+            upd = ws_guest.receive_json()
+            assert upd["type"] == "host_controls_updated"
+            assert upd["controls"]["lock_meeting"] is True
+            assert upd["controls"]["allow_chat"] is False
+
+            # Blocked non-host join raises 403 while locked
+            locked_join = client.post(
+                f"/api/meetings/{num}/join",
+                json={"display_name": "Blocked Guest", "is_host": False, "is_muted": True, "is_video_on": False},
+            )
+            assert locked_join.status_code == 403
+
+            # End meeting clears lock cleanly
+            client.post(f"/api/meetings/{num}/end")

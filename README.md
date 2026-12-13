@@ -109,7 +109,7 @@ uvicorn main:app --reload --port 8000
 ```
 
 - API runs at `http://localhost:8000` (Swagger docs at `http://localhost:8000/docs`).
-- On startup, `zoom_clone.db` is created and seeded automatically with a default user (`Shivam Tiwari` / `ST`), upcoming meetings, and recent meetings.
+- On startup, `zoom_clone.db` is created and seeded automatically with a default user (`Shivam Thakur` / `ST`), upcoming meetings, and recent meetings.
 
 ### 2. Frontend (Next.js)
 
@@ -154,6 +154,6 @@ Because SQLite stores state on disk, deploy the **FastAPI + SQLite backend** on 
 
 ## Assumptions Made
 
-- **Default Authenticated User:** Per project specifications, no login screen blocks the dashboard; a default Pro user (`Shivam Tiwari`, initials `ST`, PMI `842-519-3041`) is seeded and assumed signed in (editable via **Profile & Device Settings**).
+- **Default Authenticated User:** Per project specifications, no login screen blocks the dashboard; a default Pro user (`Shivam Thakur`, initials `ST`, PMI `842-519-3041`) is seeded and assumed signed in (editable via **Profile & Device Settings**).
 - **WebRTC Topology:** Uses a peer-to-peer `RTCPeerConnection` mesh relayed via FastAPI WebSockets with public Google STUN (`stun:stun.l.google.com:19302`), ideal for small-to-medium meetings without requiring an external SFU server.
 - **No-Hardware Environments:** If a browser lacks camera/microphone permissions or hardware, the meeting room degrades gracefully to avatar tiles while keeping chat, reactions, screen share, and host controls fully functional.

@@ -34,6 +34,7 @@ async def meeting_websocket(
                 "participants": active,
                 "messages": messages,
                 "meeting_status": detail.status,
+                "host_controls": room_manager.get_controls(normalized),
             },
         )
         await room_manager.broadcast(

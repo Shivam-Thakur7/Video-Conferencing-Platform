@@ -19,8 +19,8 @@ interface ProfilePopoverProps {
 
 export function ProfilePopover({ user, onClose }: ProfilePopoverProps) {
   const [helpOpen, setHelpOpen] = useState(false);
-  const displayName = user?.display_name || "Shivam Tiwari";
-  const email = user?.email || "shivam.tiwari@zoomclone.local";
+  const displayName = user?.display_name || "Shivam Thakur";
+  const email = user?.email || "shivam.thakur@zoomclone.local";
   const initial = displayName.charAt(0).toUpperCase();
 
   return (

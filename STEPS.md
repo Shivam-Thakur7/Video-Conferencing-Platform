@@ -6,7 +6,7 @@
 - **UI Aesthetic:** Zoom Workplace Web App + `zoom.com` header hybrid (`78px` dark-navy/gradient-ready top bar with `Meet v` dropdown + Zoom Workplace Home action tiles, live clock, Upcoming & Recent Meetings).
 - **Meeting Room:** Full interactive WebRTC (`RTCPeerConnection` mesh) + FastAPI WebSocket room (`/ws/meetings/{meeting_number}`), supporting live multi-tab audio/video/screen-share, in-meeting persisted chat, reactions, raise hand, and Host Controls (Mute, Mute All, Remove Participant, End Meeting for All).
 - **Deployment Target:** Frontend (`frontend/`) on Vercel + Backend (`backend/`) FastAPI & SQLite on Render / Railway.
-- **Auth Model:** No login required; default user (`Shivam Tiwari`, `ST`, PMI `842-519-3041`) assumed logged in, with editable profile/settings drawer.
+- **Auth Model:** No login required; default user (`Shivam Thakur`, `ST`, PMI `842-519-3041`) assumed logged in, with editable profile/settings drawer.
 
 ## 2. Extracted Zoom Design Tokens (via Playwright DevTools Inspection)
 - **Fonts:** `Inter` (UI/body, `14px`/`16px`, weights `400/500/600/700`), `Newsreader` (Hero display headings, `54px`, weight `500`, line-height `60.48px`).
@@ -50,3 +50,7 @@
   - Created reusable `ProfilePopover` (`Profile`, `Settings`, `Plans and billing`, expandable `Help`, `Add account`, `Sign out`, `Get more from Zoom` promo card, `Download the Zoom app`) shared across `/join` and `/meeting/schedule`.
   - Upgraded `MeetingTopBar` (interactive `ShieldCheck`, localStorage `My Notes`, `Zoom AI Companion`, `Calendar` popovers) and `MeetingControlsBar` (icon-only red danger tint with white labels, split-chevron Audio/Video/Share popovers, bordered-circle `More` popover, octagonal red `End` button).
   - Verified full 3-participant WebSocket room (`Host + 2 Guests`), `Mute All`, `Remove Participant`, live chat sync, `End Meeting for All`, `pytest`, `tsc`, and `next build` (`0` errors).
+- [x] **Step 14:** Full Zoom Workplace (`app.zoom.us/wc/`) sub-page parity, Quality Feedback Modal, and functional Host Admin Controls:
+  - Added [QualityFeedbackModal.tsx](frontend/src/components/dashboard/QualityFeedbackModal.tsx) (`"How was your Zoom meeting quality?"`, Great/Had Issues, issue tag selection) shown on `/workspace?ended=1` when leaving or ending a meeting.
+  - Upgraded `WorkplaceShell.tsx` (`bg-[#F7F7FA]` rail + white active pill, `rounded-tl-[12px]` white canvas frame, 10-item `More` app launcher grid, `ProfilePopover`), `SettingsModal` (`General`, `Audio`, `Video`, `Chat`, `My account` tabs), `WorkplaceHomeView`, `WorkplaceChatView`, `WorkplaceMeetingsView`, `WorkplaceContactsView`, and `WorkplaceResourcesView`.
+  - Wired remaining live Meeting Admin Controls (`waiting_room`, `lock_meeting`, `allow_unmute`, `allow_video`, `allow_chat`, `allow_rename`, `Turn all off`) end-to-end across FastAPI `RoomConnectionManager`, WebSocket events (`host_controls_update` / `host_controls_updated`), `join_meeting` lock guard (`403`), and `ChatDrawer` / `useMeetingRoom.ts`; verified with `pytest -v` (5/5 passed), `tsc`, `next build`, and Playwright screenshots across all Workplace tabs.

@@ -238,7 +238,7 @@ export function TopNavbar({
               aria-label="Account profile"
             >
               <Avatar
-                name={user?.display_name || "Shivam Tiwari"}
+                name={user?.display_name || "Shivam Thakur"}
                 initials={user?.avatar_initials || "ST"}
                 color={user?.avatar_color || "#0B5CFF"}
                 size="md"
@@ -249,7 +249,7 @@ export function TopNavbar({
               <div className="absolute right-0 mt-2.5 w-72 bg-white text-[#222325] rounded-2xl shadow-[0_16px_48px_rgba(0,5,61,0.22)] border border-[#E5E8EE] p-4 z-50 animate-dropdown-fade">
                 <div className="flex items-center gap-3 pb-3 border-b border-[#EFF2F6]">
                   <Avatar
-                    name={user?.display_name || "Shivam Tiwari"}
+                    name={user?.display_name || "Shivam Thakur"}
                     initials={user?.avatar_initials || "ST"}
                     color={user?.avatar_color || "#0B5CFF"}
                     size="lg"
@@ -257,14 +257,14 @@ export function TopNavbar({
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
                       <p className="text-[14px] font-semibold truncate">
-                        {user?.display_name || "Shivam Tiwari"}
+                        {user?.display_name || "Shivam Thakur"}
                       </p>
                       <span className="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-[#E6F0FF] text-[#0B5CFF]">
                         {user?.account_type || "PRO"}
                       </span>
                     </div>
                     <p className="text-[12px] text-[#5E6670] truncate">
-                      {user?.email || "shivam.tiwari@zoomworkplace.dev"}
+                      {user?.email || "shivam.thakur@zoomworkplace.dev"}
                     </p>
                   </div>
                 </div>

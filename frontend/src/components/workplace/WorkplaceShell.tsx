@@ -4,33 +4,65 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Bell,
+  Calendar,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
+  FileSpreadsheet,
+  FileText,
+  Film,
   Home,
+  LayoutGrid,
+  ListChecks,
   MessageSquare,
   MoreHorizontal,
+  PenTool,
+  Presentation,
   Search,
   Settings,
+  Sparkles,
   Users,
   Video,
 } from "lucide-react";
+import { ProfilePopover } from "@/components/ui/ProfilePopover";
 import { ZoomLogo } from "@/components/ui/ZoomLogo";
 import type { User } from "@/types/zoom";
 
 export type WorkplaceRailId = "home" | "chat" | "meetings" | "contacts" | "more";
+export type WorkplaceSubViewId = "recordings" | "summaries" | "notes";
 
 interface WorkplaceShellProps {
   user: User | null;
   activeRail: WorkplaceRailId;
   onSelectRail?: (id: WorkplaceRailId) => void;
+  onOpenSubView?: (id: WorkplaceSubViewId) => void;
   onOpenSettings?: () => void;
   searchQuery?: string;
   onSearchChange?: (q: string) => void;
   inMeeting?: boolean;
   children: React.ReactNode;
 }
+
+const MORE_APPS: Array<{
+  label: string;
+  icon: React.ReactNode;
+  color: string;
+  targetRail?: WorkplaceRailId;
+  subView?: WorkplaceSubViewId;
+  href?: string;
+}> = [
+  { label: "Scheduler", icon: <Calendar className="w-4 h-4" />, color: "bg-blue-50 text-[#0E71EB]", href: "/meeting/schedule" },
+  { label: "Hub", icon: <LayoutGrid className="w-4 h-4" />, color: "bg-indigo-50 text-indigo-600", targetRail: "home" },
+  { label: "Canvas", icon: <Sparkles className="w-4 h-4" />, color: "bg-violet-50 text-violet-600", subView: "summaries" },
+  { label: "Paper", icon: <FileText className="w-4 h-4" />, color: "bg-amber-50 text-amber-600", subView: "notes" },
+  { label: "Sheets", icon: <FileSpreadsheet className="w-4 h-4" />, color: "bg-emerald-50 text-emerald-600", subView: "summaries" },
+  { label: "Slides", icon: <Presentation className="w-4 h-4" />, color: "bg-orange-50 text-[#FF742E]", subView: "recordings" },
+  { label: "Whiteboards", icon: <PenTool className="w-4 h-4" />, color: "bg-sky-50 text-sky-600", subView: "notes" },
+  { label: "Clips", icon: <Film className="w-4 h-4" />, color: "bg-rose-50 text-rose-600", subView: "recordings" },
+  { label: "Tasks", icon: <ListChecks className="w-4 h-4" />, color: "bg-teal-50 text-teal-600", subView: "notes" },
+  { label: "Notes", icon: <FileText className="w-4 h-4" />, color: "bg-purple-50 text-purple-600", subView: "notes" },
+];
 
 const RAIL_ITEMS: Array<{
   id: WorkplaceRailId;
@@ -48,6 +80,7 @@ export function WorkplaceShell({
   user,
   activeRail,
   onSelectRail,
+  onOpenSubView,
   onOpenSettings,
   searchQuery = "",
   onSearchChange,
@@ -56,7 +89,10 @@ export function WorkplaceShell({
 }: WorkplaceShellProps) {
   const [discoverOpen, setDiscoverOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
+  const railRef = useRef<HTMLElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -68,12 +104,18 @@ export function WorkplaceShell({
       if (e.key === "Escape") {
         setDiscoverOpen(false);
         setNotifOpen(false);
+        setProfileOpen(false);
+        setMoreOpen(false);
       }
     };
     const onDown = (e: MouseEvent) => {
       if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
         setDiscoverOpen(false);
         setNotifOpen(false);
+        setProfileOpen(false);
+      }
+      if (railRef.current && !railRef.current.contains(e.target as Node)) {
+        setMoreOpen(false);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -85,11 +127,11 @@ export function WorkplaceShell({
   }, []);
 
   return (
-    <div className="h-screen flex flex-col bg-white overflow-hidden">
+    <div className="h-screen flex flex-col bg-[#F7F7FA] overflow-hidden">
       {/* Top White Workplace Bar matching app.zoom.us/wc/ (52px) */}
       <header
         ref={headerRef}
-        className="h-[52px] px-3 sm:px-4 bg-white border-b border-[#E5E8EE] flex items-center justify-between gap-3 shrink-0 z-40"
+        className="h-[52px] px-3 sm:px-4 bg-white flex items-center justify-between gap-3 shrink-0 z-40"
       >
         {/* Left: Zoom Workplace + Discover products + Pricing */}
         <div className="flex items-center gap-4 min-w-0">
@@ -222,68 +264,129 @@ export function WorkplaceShell({
             )}
           </div>
 
-          {/* Teal/Blue Square-Rounded User Avatar with orange live camera badge when in meeting */}
-          <button
-            type="button"
-            onClick={onOpenSettings}
-            title={user?.display_name || "Shivam Tiwari"}
-            className="relative w-7 h-7 rounded-[7px] bg-[#007B83] text-white text-[12px] font-semibold flex items-center justify-center shrink-0"
-          >
-            {(user?.avatar_initials || "ST").slice(0, 1)}
-            {inMeeting && (
-              <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded bg-[#FF742E] text-white flex items-center justify-center ring-2 ring-white">
-                <Video className="w-2 h-2 fill-current" />
-              </span>
+          {/* Teal/Blue Square-Rounded User Avatar with live status badge + ProfilePopover */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setDiscoverOpen(false);
+                setNotifOpen(false);
+                setProfileOpen((v) => !v);
+              }}
+              title={user?.display_name || "Shivam Thakur"}
+              aria-label="profile options"
+              className="relative w-7 h-7 rounded-[7px] bg-[#007B83] text-white text-[12px] font-semibold flex items-center justify-center shrink-0"
+            >
+              {(user?.avatar_initials || "ST").slice(0, 1)}
+              {inMeeting ? (
+                <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded bg-[#FF742E] text-white flex items-center justify-center ring-2 ring-white">
+                  <Video className="w-2 h-2 fill-current" />
+                </span>
+              ) : (
+                <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#22C55E] ring-2 ring-white" />
+              )}
+            </button>
+            {profileOpen && (
+              <ProfilePopover
+                user={user}
+                onClose={() => setProfileOpen(false)}
+              />
             )}
-          </button>
+          </div>
         </div>
       </header>
 
-      {/* Body: Left Rail + Main Canvas */}
-      <div className="flex-1 flex min-h-0 overflow-hidden">
-        {/* Left Vertical Navigation Rail (64px) */}
-        <aside className="hidden sm:flex w-[64px] bg-white border-r border-[#E5E8EE] flex-col items-center justify-between py-2.5 shrink-0 z-30">
+      {/* Body: Left Rail + Main Rounded Content Canvas */}
+      <div className="flex-1 flex min-h-0 overflow-hidden bg-[#F7F7FA]">
+        {/* Left Vertical Navigation Rail */}
+        <aside
+          ref={railRef}
+          className="relative hidden sm:flex w-[76px] bg-[#F7F7FA] flex-col items-center justify-between py-2 shrink-0 z-30"
+        >
           <div className="flex flex-col items-center gap-1 w-full px-1.5">
             {RAIL_ITEMS.map((item) => {
               const active = activeRail === item.id && !inMeeting;
               return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    if (onSelectRail) {
-                      onSelectRail(item.id);
-                    } else {
-                      window.location.href = "/workspace";
-                    }
-                  }}
-                  className={`w-full py-2 rounded-[10px] flex flex-col items-center justify-center gap-0.5 transition-colors ${
-                    active
-                      ? "bg-[#E6F0FF] text-[#0B5CFF]"
-                      : "text-[#5E6670] hover:bg-[#F4F6FA] hover:text-[#222325]"
-                  }`}
-                >
-                  {item.icon}
-                  <span className="text-[10px] font-medium leading-tight">{item.label}</span>
-                </button>
+                <div key={item.id} className="w-full relative">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (item.id === "more" && !inMeeting) {
+                        setMoreOpen((v) => !v);
+                        return;
+                      }
+                      setMoreOpen(false);
+                      if (onSelectRail) {
+                        onSelectRail(item.id);
+                      } else {
+                        window.location.href = "/workspace";
+                      }
+                    }}
+                    className={`w-full py-2.5 rounded-[8px] flex flex-col items-center justify-center gap-1 transition-colors ${
+                      active || (item.id === "more" && moreOpen)
+                        ? "bg-white text-[#222325] shadow-[0_1px_4px_rgba(0,0,0,0.08)]"
+                        : "text-[#555B62] hover:bg-black/5 hover:text-[#222325]"
+                    }`}
+                  >
+                    {item.icon}
+                    <span className="text-[11px] font-normal leading-tight">{item.label}</span>
+                  </button>
+                </div>
               );
             })}
           </div>
+
+          {moreOpen && (
+            <div className="absolute left-[76px] bottom-16 w-[258px] rounded-[10px] bg-white border border-[#DFE3E8] shadow-[0_12px_32px_rgba(0,0,0,0.12)] p-3 z-50 animate-dropdown-fade">
+              <div className="grid grid-cols-3 gap-2">
+                {MORE_APPS.map((app) => (
+                  <button
+                    key={app.label}
+                    type="button"
+                    onClick={() => {
+                      setMoreOpen(false);
+                      if (app.href) {
+                        window.location.href = app.href;
+                      } else if (app.subView && onOpenSubView) {
+                        onOpenSubView(app.subView);
+                      } else if (app.targetRail && onSelectRail) {
+                        onSelectRail(app.targetRail);
+                      }
+                    }}
+                    className="flex flex-col items-center gap-1.5 p-2 rounded-[8px] hover:bg-[#F4F6FA] transition-colors text-center"
+                  >
+                    <span className={`w-8 h-8 rounded-[8px] flex items-center justify-center ${app.color}`}>
+                      {app.icon}
+                    </span>
+                    <span className="text-[11px] text-[#222325] font-medium leading-tight truncate w-full">
+                      {app.label}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="w-full px-1.5">
             <button
               type="button"
               onClick={onOpenSettings}
-              className="w-full py-2 rounded-[10px] flex flex-col items-center justify-center gap-0.5 text-[#5E6670] hover:bg-[#F4F6FA] hover:text-[#222325] transition-colors"
+              className="w-full py-2.5 rounded-[8px] flex flex-col items-center justify-center gap-1 text-[#555B62] hover:bg-black/5 hover:text-[#222325] transition-colors"
             >
               <Settings className="w-[18px] h-[18px]" />
-              <span className="text-[10px] font-medium leading-tight">Settings</span>
+              <span className="text-[11px] font-normal leading-tight">Settings</span>
             </button>
           </div>
         </aside>
 
         {/* Main Content Area */}
-        <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
+        <div
+          className={`flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden ${
+            inMeeting
+              ? ""
+              : "bg-white rounded-tl-[12px] border-t border-l border-[#E5E8EE]"
+          }`}
+        >
           {children}
         </div>
       </div>

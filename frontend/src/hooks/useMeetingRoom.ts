@@ -2,7 +2,16 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, getWsUrl } from "@/lib/api";
-import type { ChatMessage, MeetingDetail, Participant } from "@/types/zoom";
+import type { ChatMessage, HostControls, MeetingDetail, Participant } from "@/types/zoom";
+
+const DEFAULT_CONTROLS: HostControls = {
+  waiting_room: false,
+  lock_meeting: false,
+  allow_unmute: true,
+  allow_video: true,
+  allow_chat: true,
+  allow_rename: true,
+};
 
 export interface FloatingReaction {
   id: string;
@@ -52,6 +61,7 @@ export function useMeetingRoom({
   const [joining, setJoining] = useState(false);
   const [localStream, setLocalStream] = useState<MediaStream | null>(null);
   const [remoteStreams, setRemoteStreams] = useState<Record<string, MediaStream>>({});
+  const [hostControls, setHostControls] = useState<HostControls>(DEFAULT_CONTROLS);
 
   const wsRef = useRef<WebSocket | null>(null);
   const localStreamRef = useRef<MediaStream | null>(null);
@@ -247,6 +257,9 @@ export function useMeetingRoom({
             if (Array.isArray(data.messages)) {
               setMessages(data.messages);
             }
+            if (data.host_controls) {
+              setHostControls(data.host_controls);
+            }
             for (const p of active) {
               if (p.id !== joined.id && p.id > joined.id) {
                 await initiateOffer(p.id);
@@ -272,6 +285,23 @@ export function useMeetingRoom({
             );
           } else if (data.type === "reaction") {
             spawnReaction(data.emoji, data.sender_name);
+          } else if (data.type === "host_controls_updated" && data.controls) {
+            setHostControls(data.controls);
+            if (!isHost) {
+              if (!data.controls.allow_unmute) {
+                localStreamRef.current?.getAudioTracks().forEach((t) => {
+                  t.enabled = false;
+                });
+                setIsMuted(true);
+              }
+              if (!data.controls.allow_video) {
+                localStreamRef.current?.getVideoTracks().forEach((t) => {
+                  t.enabled = false;
+                });
+                setIsVideoOn(false);
+              }
+              onNotice("Host updated meeting permissions", "info");
+            }
           } else if (data.type === "muted_by_host") {
             if (!isHost) {
               localStreamRef.current?.getAudioTracks().forEach((t) => {
@@ -346,15 +376,23 @@ export function useMeetingRoom({
 
   const toggleMute = useCallback(() => {
     const nextMuted = !isMuted;
+    if (!nextMuted && !isHost && !hostControls.allow_unmute) {
+      onNotice("Host has disabled self-unmuting", "info");
+      return;
+    }
     localStreamRef.current?.getAudioTracks().forEach((t) => {
       t.enabled = !nextMuted;
     });
     setIsMuted(nextMuted);
     sendWs({ type: "media_toggle", is_muted: nextMuted });
-  }, [isMuted, sendWs]);
+  }, [hostControls.allow_unmute, isHost, isMuted, onNotice, sendWs]);
 
   const toggleVideo = useCallback(async () => {
     const nextOn = !isVideoOn;
+    if (nextOn && !isHost && !hostControls.allow_video) {
+      onNotice("Host has disabled participant video", "info");
+      return;
+    }
     if (nextOn && (!localStreamRef.current || localStreamRef.current.getVideoTracks().length === 0)) {
       const fresh = await acquireLocalMedia(!isMuted, true);
       if (fresh) {
@@ -372,7 +410,7 @@ export function useMeetingRoom({
     }
     setIsVideoOn(nextOn);
     sendWs({ type: "media_toggle", is_video_on: nextOn });
-  }, [acquireLocalMedia, isMuted, isVideoOn, onNotice, sendWs]);
+  }, [acquireLocalMedia, hostControls.allow_video, isHost, isMuted, isVideoOn, onNotice, sendWs]);
 
   const toggleHand = useCallback(() => {
     const next = !isHandRaised;
@@ -463,6 +501,17 @@ export function useMeetingRoom({
     [sendWs]
   );
 
+  const updateHostControls = useCallback(
+    (patch: Partial<HostControls>) => {
+      setHostControls((prev) => {
+        const next = { ...prev, ...patch };
+        sendWs({ type: "host_controls_update", controls: next });
+        return next;
+      });
+    },
+    [sendWs]
+  );
+
   const removeParticipant = useCallback(
     async (targetId: string) => {
       sendWs({ type: "host_remove_participant", target_participant_id: targetId });
@@ -494,6 +543,7 @@ export function useMeetingRoom({
     reactions,
     localStream,
     remoteStreams,
+    hostControls,
     isMuted,
     isVideoOn,
     isHandRaised,
@@ -509,6 +559,7 @@ export function useMeetingRoom({
     muteAll,
     muteParticipant,
     removeParticipant,
+    updateHostControls,
     leaveMeeting,
     endMeetingForAll,
   };

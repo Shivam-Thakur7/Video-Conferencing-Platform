@@ -1,3 +1,12 @@
+export interface HostControls {
+  waiting_room: boolean;
+  lock_meeting: boolean;
+  allow_unmute: boolean;
+  allow_video: boolean;
+  allow_chat: boolean;
+  allow_rename: boolean;
+}
+
 export interface MeetingSettings {
   mute_upon_entry: boolean;
   waiting_room: boolean;

@@ -20,32 +20,25 @@ import {
 } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Modal } from "@/components/ui/Modal";
-import type { ChatMessage, Participant } from "@/types/zoom";
+import type { ChatMessage, HostControls, Participant } from "@/types/zoom";
 
 export function HostToolsDrawer({
+  controls,
+  onUpdateControls,
   onClose,
   onMuteAll,
 }: {
+  controls: HostControls;
+  onUpdateControls: (patch: Partial<HostControls>) => void;
   onClose: () => void;
   onMuteAll: () => void;
 }) {
-  const [waitingRoom, setWaitingRoom] = useState(false);
-  const [lockMeeting, setLockMeeting] = useState(false);
-  const [perms, setPerms] = useState({
-    unmuteSelf: true,
-    startVideo: true,
-    chat: true,
-    renameSelf: true,
-    language: true,
-  });
-
   const toggleAllOff = () => {
-    setPerms({
-      unmuteSelf: false,
-      startVideo: false,
-      chat: false,
-      renameSelf: false,
-      language: false,
+    onUpdateControls({
+      allow_unmute: false,
+      allow_video: false,
+      allow_chat: false,
+      allow_rename: false,
     });
   };
 
@@ -68,13 +61,17 @@ export function HostToolsDrawer({
           <div className="text-[12px] font-medium text-zinc-400">Meeting controls</div>
           <ToggleRow
             label="Waiting room"
-            checked={waitingRoom}
-            onChange={() => setWaitingRoom((v) => !v)}
+            checked={controls.waiting_room}
+            onChange={() =>
+              onUpdateControls({ waiting_room: !controls.waiting_room })
+            }
           />
           <ToggleRow
             label="Lock meeting"
-            checked={lockMeeting}
-            onChange={() => setLockMeeting((v) => !v)}
+            checked={controls.lock_meeting}
+            onChange={() =>
+              onUpdateControls({ lock_meeting: !controls.lock_meeting })
+            }
           />
           <div className="flex items-center justify-between py-1 text-zinc-300">
             <span>Advanced</span>
@@ -97,28 +94,31 @@ export function HostToolsDrawer({
           </div>
           <ToggleRow
             label="Unmute self"
-            checked={perms.unmuteSelf}
-            onChange={() => setPerms((p) => ({ ...p, unmuteSelf: !p.unmuteSelf }))}
+            checked={controls.allow_unmute}
+            onChange={() =>
+              onUpdateControls({ allow_unmute: !controls.allow_unmute })
+            }
           />
           <ToggleRow
             label="Start video"
-            checked={perms.startVideo}
-            onChange={() => setPerms((p) => ({ ...p, startVideo: !p.startVideo }))}
+            checked={controls.allow_video}
+            onChange={() =>
+              onUpdateControls({ allow_video: !controls.allow_video })
+            }
           />
           <ToggleRow
             label="Chat"
-            checked={perms.chat}
-            onChange={() => setPerms((p) => ({ ...p, chat: !p.chat }))}
+            checked={controls.allow_chat}
+            onChange={() =>
+              onUpdateControls({ allow_chat: !controls.allow_chat })
+            }
           />
           <ToggleRow
             label="Rename self"
-            checked={perms.renameSelf}
-            onChange={() => setPerms((p) => ({ ...p, renameSelf: !p.renameSelf }))}
-          />
-          <ToggleRow
-            label="Update meeting language"
-            checked={perms.language}
-            onChange={() => setPerms((p) => ({ ...p, language: !p.language }))}
+            checked={controls.allow_rename}
+            onChange={() =>
+              onUpdateControls({ allow_rename: !controls.allow_rename })
+            }
           />
         </div>
       </div>
@@ -312,11 +312,13 @@ export function ParticipantsDrawer({
 export function ChatDrawer({
   meetingTitle,
   messages,
+  chatAllowed = true,
   onSend,
   onClose,
 }: {
   meetingTitle: string;
   messages: ChatMessage[];
+  chatAllowed?: boolean;
   onSend: (text: string) => void;
   onClose: () => void;
 }) {
@@ -408,9 +410,14 @@ export function ChatDrawer({
         <input
           type="text"
           value={draft}
+          disabled={!chatAllowed}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder="Type message here..."
-          className="w-full h-9 px-2.5 rounded-lg bg-[#141517] border border-white/10 text-[13px] text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#0D6BDE]"
+          placeholder={
+            chatAllowed
+              ? "Type message here..."
+              : "Host has disabled participant chat"
+          }
+          className="w-full h-9 px-2.5 rounded-lg bg-[#141517] border border-white/10 text-[13px] text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#0D6BDE] disabled:opacity-50"
         />
         <div className="flex items-center justify-between text-zinc-400 pt-0.5">
           <div className="flex items-center gap-2.5">
@@ -419,7 +426,7 @@ export function ChatDrawer({
           </div>
           <button
             type="submit"
-            disabled={!draft.trim()}
+            disabled={!chatAllowed || !draft.trim()}
             className="w-7 h-7 rounded-md bg-[#0D6BDE] hover:bg-[#0B5CFF] disabled:opacity-40 text-white flex items-center justify-center"
             aria-label="Send message"
           >

@@ -1,6 +1,6 @@
 """REST API endpoints for meetings, validation, scheduling, and host controls."""
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -80,6 +80,7 @@ def start_meeting(meeting_number: str, db: Session = Depends(get_db)):
 @router.post("/{meeting_number}/end", response_model=MeetingResponse)
 async def end_meeting(meeting_number: str, db: Session = Depends(get_db)):
     result = meeting_service.end_meeting(db, meeting_number)
+    room_manager.clear_controls(result.meeting_number)
     await room_manager.broadcast(
         result.meeting_number,
         {"type": "meeting_ended", "by": result.host_name},
@@ -96,8 +97,13 @@ def delete_meeting(meeting_number: str, db: Session = Depends(get_db)):
 async def join_meeting(
     meeting_number: str, payload: JoinMeetingRequest, db: Session = Depends(get_db)
 ):
-    participant = meeting_service.join_participant(db, meeting_number, payload)
     normalized = meeting_service.normalize_meeting_number(meeting_number)
+    if room_manager.is_locked(normalized) and not payload.is_host:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This meeting has been locked by the host.",
+        )
+    participant = meeting_service.join_participant(db, meeting_number, payload)
     await room_manager.broadcast_room_state(normalized)
     return participant
 

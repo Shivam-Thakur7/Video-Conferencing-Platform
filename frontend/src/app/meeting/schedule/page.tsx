@@ -250,14 +250,14 @@ export default function ScheduleMeetingPage() {
     setOpenMenu(null);
     try {
       const created = await api.createMeeting({
-        topic: `${user?.display_name || "Shivam Tiwari"}'s Zoom Meeting`,
+        topic: `${user?.display_name || "Shivam Thakur"}'s Zoom Meeting`,
         meeting_type: 1,
         duration_minutes: 45,
         settings: { host_video: mode === "video_on" },
       });
       const qs = new URLSearchParams({
         host: "true",
-        name: user?.display_name || "Shivam Tiwari",
+        name: user?.display_name || "Shivam Thakur",
       });
       if (mode === "video_off") qs.set("video", "off");
       if (mode === "share_only") {
@@ -566,7 +566,7 @@ export default function ScheduleMeetingPage() {
                     await api.startMeeting(savedMeeting.meeting_number).catch(() => {});
                     router.push(
                       `/meeting/${savedMeeting.meeting_number}?host=true&name=${encodeURIComponent(
-                        user?.display_name || "Shivam Tiwari"
+                        user?.display_name || "Shivam Thakur"
                       )}`
                     );
                   }}

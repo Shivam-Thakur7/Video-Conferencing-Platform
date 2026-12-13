@@ -9,11 +9,33 @@ from app.models import MeetingParticipant
 from app.services import meeting_service
 
 
+DEFAULT_HOST_CONTROLS: dict[str, bool] = {
+    "waiting_room": False,
+    "lock_meeting": False,
+    "allow_unmute": True,
+    "allow_video": True,
+    "allow_chat": True,
+    "allow_rename": True,
+}
+
+
 class RoomConnectionManager:
-    """Tracks live WebSocket connections per meeting_number -> participant_id."""
+    """Tracks live WebSocket connections and host controls per meeting_number."""
 
     def __init__(self) -> None:
         self.rooms: dict[str, dict[str, WebSocket]] = defaultdict(dict)
+        self.controls: dict[str, dict[str, bool]] = {}
+
+    def get_controls(self, meeting_number: str) -> dict[str, bool]:
+        if meeting_number not in self.controls:
+            self.controls[meeting_number] = dict(DEFAULT_HOST_CONTROLS)
+        return self.controls[meeting_number]
+
+    def is_locked(self, meeting_number: str) -> bool:
+        return bool(self.get_controls(meeting_number).get("lock_meeting", False))
+
+    def clear_controls(self, meeting_number: str) -> None:
+        self.controls.pop(meeting_number, None)
 
     async def connect(self, meeting_number: str, participant_id: str, ws: WebSocket) -> None:
         await ws.accept()
@@ -110,10 +132,22 @@ class RoomConnectionManager:
                 return
 
             if event_type == "media_toggle":
+                controls = self.get_controls(meeting_number)
                 if "is_muted" in data:
+                    want_unmute = not bool(data["is_muted"])
+                    if want_unmute and participant.role != "host" and not controls["allow_unmute"]:
+                        await self.send_personal(
+                            meeting_number,
+                            participant.id,
+                            {"type": "muted_by_host", "by": "Host"},
+                        )
+                        return
                     participant.is_muted = bool(data["is_muted"])
                 if "is_video_on" in data:
-                    participant.is_video_on = bool(data["is_video_on"])
+                    want_video = bool(data["is_video_on"])
+                    if want_video and participant.role != "host" and not controls["allow_video"]:
+                        return
+                    participant.is_video_on = want_video
                 if "is_hand_raised" in data:
                     participant.is_hand_raised = bool(data["is_hand_raised"])
                 if "is_screen_sharing" in data:
@@ -122,6 +156,9 @@ class RoomConnectionManager:
                 await self.broadcast_room_state(meeting_number)
 
             elif event_type == "chat_message":
+                controls = self.get_controls(meeting_number)
+                if participant.role != "host" and not controls["allow_chat"]:
+                    return
                 text = str(data.get("message_text", "")).strip()
                 if not text:
                     return
@@ -136,6 +173,37 @@ class RoomConnectionManager:
                     meeting_number,
                     {"type": "chat_message", "message": msg.model_dump(mode="json")},
                 )
+
+            elif event_type == "host_controls_update":
+                if participant.role != "host":
+                    return
+                incoming = data.get("controls") or {}
+                current = self.get_controls(meeting_number)
+                for key in DEFAULT_HOST_CONTROLS:
+                    if key in incoming:
+                        current[key] = bool(incoming[key])
+                # Immediately enforce muted / video off on non-hosts if disabled
+                if not current["allow_unmute"] or not current["allow_video"]:
+                    peers = (
+                        db.query(MeetingParticipant)
+                        .filter(
+                            MeetingParticipant.meeting_id == participant.meeting_id,
+                            MeetingParticipant.status == "joined",
+                            MeetingParticipant.role != "host",
+                        )
+                        .all()
+                    )
+                    for peer in peers:
+                        if not current["allow_unmute"]:
+                            peer.is_muted = True
+                        if not current["allow_video"]:
+                            peer.is_video_on = False
+                    db.commit()
+                await self.broadcast(
+                    meeting_number,
+                    {"type": "host_controls_updated", "controls": current},
+                )
+                await self.broadcast_room_state(meeting_number)
 
             elif event_type == "host_mute_all":
                 if participant.role != "host":
@@ -180,6 +248,7 @@ class RoomConnectionManager:
                 if participant.role != "host":
                     return
                 meeting_service.end_meeting(db, meeting_number)
+                self.clear_controls(meeting_number)
                 await self.broadcast(
                     meeting_number,
                     {"type": "meeting_ended", "by": participant.display_name},

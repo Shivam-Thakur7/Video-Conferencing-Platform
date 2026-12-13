@@ -47,7 +47,7 @@ function MeetingRoomContent() {
   );
   const [showNotesTip, setShowNotesTip] = useState(true);
   const [displayName, setDisplayName] = useState(
-    paramName || (paramHost ? "Shivam Tiwari" : "")
+    paramName || (paramHost ? "Shivam Thakur" : "")
   );
   const [initialMuted, setInitialMuted] = useState(paramAudioOff);
   const [initialVideoOn, setInitialVideoOn] = useState(!paramVideoOff);
@@ -198,7 +198,7 @@ function MeetingRoomContent() {
                 type="button"
                 onClick={async () => {
                   await api.startMeeting(endedMeeting.meeting_number);
-                  window.location.href = `/meeting/${endedMeeting.meeting_number}?host=true&name=Shivam%20Tiwari`;
+                  window.location.href = `/meeting/${endedMeeting.meeting_number}?host=true&name=Shivam%20Thakur`;
                 }}
                 className="inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-[12px] bg-[#E6F0FF] text-[#00053D] text-[14px] font-semibold"
               >
@@ -326,7 +326,7 @@ function MeetingRoomContent() {
 
           {/* Bottom-left participant badge (matches Image 2) */}
           <div className="absolute left-3 bottom-2 px-2 py-0.5 rounded bg-black/75 text-[11px] font-medium text-zinc-200 uppercase">
-            {displayName || "Shivam Tiwari"}
+            {displayName || "Shivam Thakur"}
           </div>
         </div>
       </WorkplaceShell>
@@ -487,6 +487,11 @@ function MeetingRoomContent() {
               room.meeting?.topic || validatedMeeting?.topic || "Zoom Meeting"
             }
             messages={room.messages}
+            chatAllowed={
+              paramHost ||
+              room.selfParticipant?.role === "host" ||
+              room.hostControls.allow_chat
+            }
             onSend={room.sendChatMessage}
             onClose={() => setActiveDrawer(null)}
           />
@@ -494,6 +499,8 @@ function MeetingRoomContent() {
 
         {activeDrawer === "host_tools" && (
           <HostToolsDrawer
+            controls={room.hostControls}
+            onUpdateControls={room.updateHostControls}
             onClose={() => setActiveDrawer(null)}
             onMuteAll={room.muteAll}
           />
@@ -531,11 +538,11 @@ function MeetingRoomContent() {
         onClose={() => setLeaveModalOpen(false)}
         onLeave={async () => {
           await room.leaveMeeting();
-          router.push("/workspace");
+          router.push("/workspace?ended=1");
         }}
         onEndAll={async () => {
           await room.endMeetingForAll();
-          router.push("/workspace");
+          router.push("/workspace?ended=1");
         }}
       />
 

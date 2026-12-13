@@ -95,14 +95,14 @@ export default function StandaloneJoinPage() {
     setOpenMenu(null);
     try {
       const created = await api.createMeeting({
-        topic: `${user?.display_name || "Shivam Tiwari"}'s Zoom Meeting`,
+        topic: `${user?.display_name || "Shivam Thakur"}'s Zoom Meeting`,
         meeting_type: 1,
         duration_minutes: 45,
         settings: { host_video: mode === "video_on" },
       });
       const qs = new URLSearchParams({
         host: "true",
-        name: user?.display_name || "Shivam Tiwari",
+        name: user?.display_name || "Shivam Thakur",
       });
       if (mode === "video_off") qs.set("video", "off");
       if (mode === "share_only") {
@@ -132,7 +132,7 @@ export default function StandaloneJoinPage() {
         setError(res.reason || "Invalid meeting ID. Please check and try again.");
         return;
       }
-      const prefill = user?.display_name || "Shivam Tiwari";
+      const prefill = user?.display_name || "Shivam Thakur";
       const qs = new URLSearchParams({ prefill });
       router.push(`/meeting/${res.meeting.meeting_number}?${qs.toString()}`);
     } catch (err) {
@@ -478,7 +478,7 @@ export default function StandaloneJoinPage() {
       <ScheduleModal
         open={scheduleOpen}
         onClose={() => setScheduleOpen(false)}
-        defaultHostName={user?.display_name || "Shivam Tiwari"}
+        defaultHostName={user?.display_name || "Shivam Thakur"}
         defaultPmiFormatted={user?.formatted_pmi || "842 519 3041"}
         onScheduled={(created) => {
           setScheduleOpen(false);
@@ -493,7 +493,7 @@ export default function StandaloneJoinPage() {
           setPreviewMeeting(null);
           router.push(
             `/meeting/${meeting.meeting_number}?host=true&name=${encodeURIComponent(
-              user?.display_name || "Shivam Tiwari"
+              user?.display_name || "Shivam Thakur"
             )}`
           );
         }}

@@ -437,7 +437,7 @@ export function LandingNavbar({
               className="shrink-0 rounded-full hover:ring-2 hover:ring-white/60 transition-all"
             >
               <Avatar
-                name={user?.display_name || "Shivam Tiwari"}
+                name={user?.display_name || "Shivam Thakur"}
                 initials={user?.avatar_initials || "ST"}
                 color={user?.avatar_color || "#0B5CFF"}
                 size="md"
@@ -448,13 +448,13 @@ export function LandingNavbar({
               <div className="absolute right-0 mt-2.5 w-64 bg-white text-[#222325] rounded-2xl shadow-[0_24px_64px_rgba(0,5,61,0.22)] border border-[#E5E8EE] p-4 z-50 animate-dropdown-fade">
                 <div className="flex items-center gap-3 pb-3.5 border-b border-[#EFF2F6]">
                   <Avatar
-                    name={user?.display_name || "Shivam Tiwari"}
+                    name={user?.display_name || "Shivam Thakur"}
                     initials={user?.avatar_initials || "ST"}
                     color={user?.avatar_color || "#0B5CFF"}
                     size="md"
                   />
                   <div className="text-[14px] font-bold uppercase tracking-wide text-[#00053D] truncate">
-                    {user?.display_name || "SHIVAM TIWARI"}
+                    {user?.display_name || "SHIVAM THAKUR"}
                   </div>
                 </div>
 

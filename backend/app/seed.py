@@ -21,10 +21,10 @@ def seed_database(db: Session) -> None:
     if not existing_user:
         user = User(
             id=DEFAULT_USER_ID,
-            email="shivam.tiwari@zoomworkplace.dev",
+            email="shivam.thakur@zoomworkplace.dev",
             first_name="Shivam",
-            last_name="Tiwari",
-            display_name="Shivam Tiwari",
+            last_name="Thakur",
+            display_name="Shivam Thakur",
             avatar_initials="ST",
             avatar_color="#0B5CFF",
             pmi="8425193041",
@@ -100,14 +100,14 @@ def seed_database(db: Session) -> None:
             "duration_minutes": 45,
             "passcode": "312094",
             "participants": [
-                ("Shivam Tiwari", "host", 2880),
+                ("Shivam Thakur", "host", 2880),
                 ("Sydney Ren", "participant", 2790),
                 ("Jane Harper", "participant", 2640),
                 ("Matteo Russo", "participant", 2850),
             ],
             "messages": [
                 ("Sydney Ren", "Morning everyone! Ready to review the Figma tokens?"),
-                ("Shivam Tiwari", "Yes, sharing screen in a moment."),
+                ("Shivam Thakur", "Yes, sharing screen in a moment."),
                 ("Matteo Russo", "The #0B5CFF primary CTA contrast looks crisp."),
             ],
         },
@@ -123,7 +123,7 @@ def seed_database(db: Session) -> None:
             "duration_minutes": 30,
             "passcode": "902184",
             "participants": [
-                ("Shivam Tiwari", "host", 1500),
+                ("Shivam Thakur", "host", 1500),
                 ("Ruby Novak", "participant", 1480),
             ],
             "messages": [
@@ -142,7 +142,7 @@ def seed_database(db: Session) -> None:
             "duration_minutes": 60,
             "passcode": "648291",
             "participants": [
-                ("Shivam Tiwari", "host", 3000),
+                ("Shivam Thakur", "host", 3000),
                 ("Nicole Lin", "participant", 2950),
                 ("Patrick Chen", "participant", 2910),
             ],
