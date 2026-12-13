@@ -23,7 +23,7 @@ export function AnalystReportsSection() {
             <div key={rep.id} className="flex flex-col items-center text-center group">
               <a
                 href="#cta"
-                className="w-full rounded-[12px] overflow-hidden block transition-transform duration-300 ease-in-out group-hover:-translate-y-1.5 shadow-[0_8px_28px_rgba(0,5,61,0.06)]"
+                className="w-full rounded-[12px] overflow-hidden block transition-all duration-300 ease-in-out group-hover:-translate-y-1.5 shadow-[0_14px_34px_rgba(0,5,61,0.12)] group-hover:shadow-[0_22px_48px_rgba(0,5,61,0.2)]"
               >
                 <img
                   src={rep.image}
@@ -121,7 +121,7 @@ export function PlatformTabsSection() {
                 onClick={() => setActiveId(tab.id)}
                 className={`h-[44px] px-4 rounded-[8px] text-[14px] sm:text-[15px] transition-all duration-200 ${
                   active
-                    ? "bg-[#F3F8FF] text-[#00053D] font-semibold border border-[#0B5CFF] shadow-[0_9px_80px_rgba(0,0,0,0.07),0_2.01px_17.87px_rgba(0,0,0,0.04)]"
+                    ? "zoom-tab-active-beam text-[#00053D] font-semibold shadow-[0_9px_80px_rgba(0,0,0,0.07),0_2.01px_17.87px_rgba(0,0,0,0.04)]"
                     : "bg-[#F8FAFD] sm:bg-transparent text-[#696B6E] font-medium hover:text-[#00053D] hover:bg-[#F3F8FF]/60"
                 }`}
               >
@@ -172,17 +172,17 @@ export function PlatformTabsSection() {
   );
 }
 
-export function TrustedLogosAndRatings() {
+export function TrustedLogosStrip() {
   const [paused, setPaused] = useState(false);
 
   return (
-    <section className="bg-white py-12 sm:py-16">
+    <section className="bg-white py-10 sm:py-12 border-b border-[#F1F4F8]">
       <div className="max-w-[1180px] mx-auto px-4 sm:px-6 text-center">
         <h2 className="font-serif text-[20px] font-semibold leading-[24px] text-[#00031F]">
           Trusted by millions. Built for you.
         </h2>
 
-        <div className="mt-8 relative overflow-hidden">
+        <div className="mt-7 relative overflow-hidden">
           <div
             className={`flex items-center gap-8 whitespace-nowrap w-max animate-logo-marquee ${
               paused ? "animate-logo-marquee-paused" : ""
@@ -210,8 +210,16 @@ export function TrustedLogosAndRatings() {
             </button>
           </div>
         </div>
+      </div>
+    </section>
+  );
+}
 
-        <div className="mt-10 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#CBD5E1]">
+export function PlatformRatingsSection() {
+  return (
+    <section className="bg-white py-10 sm:py-12">
+      <div className="max-w-[1180px] mx-auto px-4 sm:px-6 text-center">
+        <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#CBD5E1]">
           {PLATFORM_RATINGS.map((r) => (
             <div key={r.platform} className="py-5 md:py-2 px-6 flex flex-col items-center">
               <div className="font-serif text-[32px] font-normal text-[#00053D]">
@@ -232,5 +240,14 @@ export function TrustedLogosAndRatings() {
         </div>
       </div>
     </section>
+  );
+}
+
+export function TrustedLogosAndRatings() {
+  return (
+    <>
+      <TrustedLogosStrip />
+      <PlatformRatingsSection />
+    </>
   );
 }

@@ -131,10 +131,71 @@
 }
 
 .zoom-bento-card {
-  background: linear-gradient(360deg, rgb(1, 16, 103), rgb(11, 92, 255));
+  position: relative;
+  background: linear-gradient(360deg, rgb(1, 16, 103), rgb(11, 92, 255) 80%, rgb(11, 92, 255));
+  box-shadow: 0 12px 24px 0 rgba(0, 0, 0, 0.18);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.zoom-bento-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='7' cy='7' r='1' fill='%23fff' fill-opacity='.03' fill-rule='evenodd'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+.zoom-bento-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px 0 rgba(0, 0, 0, 0.3);
 }
 
 .zoom-footer-bg {
   background-color: rgb(0, 5, 61);
   background-image: linear-gradient(346deg, rgb(0, 5, 61) 40.29%, rgb(0, 1, 17) 101.94%);
+}
+
+/* Zoom.com Platform Tabs: Rotating conic-gradient border beam matching live site */
+@property --zoom-tab-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes zoomTabSpin {
+  to {
+    --zoom-tab-angle: 360deg;
+  }
+}
+
+.zoom-tab-active-beam {
+  position: relative;
+  background-color: #f3f8ff;
+  border-radius: 8px;
+  isolation: isolate;
+}
+
+.zoom-tab-active-beam::before {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: 9.5px;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--zoom-tab-angle),
+    #0b5cff 0deg,
+    rgba(255, 255, 255, 0.95) 80deg,
+    #78a9ff 155deg,
+    #0b5cff 230deg,
+    rgba(255, 255, 255, 0.9) 310deg,
+    #0b5cff 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: zoomTabSpin 2.2s linear infinite;
+  pointer-events: none;
 }

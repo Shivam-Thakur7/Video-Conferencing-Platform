@@ -482,11 +482,15 @@ export interface CustomerStory {
   id: string;
   brand: string;
   logo?: string;
+  customMark?: "theshareco";
   bgImage: string;
   headline: string;
   quote: string;
   author: string;
   role: string;
+  summary: string;
+  impactMetric: string;
+  articleUrl: string;
 }
 
 export const CUSTOMER_STORIES: CustomerStory[] = [
@@ -500,16 +504,25 @@ export const CUSTOMER_STORIES: CustomerStory[] = [
       '"Zoom has allowed us to continue a tradition of really being a technology-focused company and making sure that we are using cutting-edge technology not only to advance our business but also for our fans."',
     author: "Noah Garden",
     role: "Chief Revenue Officer",
+    summary:
+      "Major League Baseball™ integrates Zoom across front-office collaboration and live replay operations to connect clubs, umpires, and fans seamlessly during every game.",
+    impactMetric: "30 MLB clubs connected in real time",
+    articleUrl: "https://www.zoom.com/en/customer-stories/major-league-baseball/",
   },
   {
     id: "theshareco",
     brand: "TheShareCo",
+    customMark: "theshareco",
     bgImage: "/zoom-assets/share-bg.jpg",
     headline: "Advancing mental wellness through TheShareCo’s journey with Zoom Video SDK",
     quote:
-      '"Embedding reliable, crystal-clear video directly inside our care platform made every session feel personal, private, and effortless."',
-    author: "Dr. Hannah Park",
-    role: "VP of Clinical Care",
+      '"Zoom Video SDKs full flexibility in layout customization allowed us to achieve a real-life experience within the limited real estate presented by a phone or smart device."',
+    author: "Tan Han Sing",
+    role: "Founder and CEO, TheShareCo",
+    summary:
+      "TheShareCo embeds low-latency Zoom Video SDK sessions inside mobile counseling workflows so therapists and clients connect privately in constrained network conditions.",
+    impactMetric: "Custom mobile video layout via Zoom Video SDK",
+    articleUrl: "https://www.zoom.com/en/customer-stories/theshareco/",
   },
   {
     id: "cricut",
@@ -521,6 +534,10 @@ export const CUSTOMER_STORIES: CustomerStory[] = [
       '"With Zoom Contact Center, our support specialists resolve member questions in half the time—and can jump onto live video to help hands-on."',
     author: "Marcus Bennett",
     role: "Director of Member Care",
+    summary:
+      "Cricut modernizes omnichannel customer support with Zoom Contact Center, empowering care specialists to escalate voice calls into live video troubleshooting.",
+    impactMetric: "90% lower call abandonment rate",
+    articleUrl: "https://www.zoom.com/en/customer-stories/cricut/",
   },
   {
     id: "capitalone",
@@ -532,6 +549,10 @@ export const CUSTOMER_STORIES: CustomerStory[] = [
       '"Hybrid collaboration across engineering and product teams works seamlessly when video, chat, and AI notes live in one trusted workspace."',
     author: "Priya Nair",
     role: "Head of Enterprise Collaboration",
+    summary:
+      "Capital One empowers hybrid engineering and product teams across distributed offices with secure enterprise Zoom Meetings, Team Chat, and AI summaries.",
+    impactMetric: "Enterprise-scale hybrid collaboration",
+    articleUrl: "https://www.zoom.com/en/customer-stories/capital-one/",
   },
 ];
 
@@ -541,6 +562,7 @@ export const NEWS_BENTO_CARDS = [
     title: "Meet My Notes: Your new AI note taker",
     description:
       "Capture insights from your conversations on Zoom, in person, and across third-party platforms.",
+    href: "https://www.zoom.com/en/products/ai-assistant/features/ai-note-taking/",
   },
   {
     id: "emmy-award",
@@ -548,18 +570,21 @@ export const NEWS_BENTO_CARDS = [
     description:
       "From remote work to broadcast technology, Zoom is changing how the world connects.",
     legal: "©ATAS/NATAS",
+    href: "https://news.zoom.com/zoom-wins-emmy-award-for-innovation-in-broadcast-contribution/",
   },
   {
     id: "eric-yuan-ai",
     title: "Eric Yuan on accessible AI: Include AI tools for business",
     description:
       "Zoom CEO, Eric Yuan, discusses how Zoom is making AI available at no extra cost.",
+    href: "https://www.youtube.com/watch?v=AbLapi4wIvg",
   },
   {
     id: "ucaas-leader",
     title: "Recognized as a Leader for UCaaS for the seventh consecutive year",
     description:
       "See why Zoom is a Leader in the 2026 Gartner® Magic Quadrant™ for UCaaS.",
+    href: "https://click.zoom.com/2026-gartner-magic-quadrant",
   },
 ];
 

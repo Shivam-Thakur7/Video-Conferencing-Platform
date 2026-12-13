@@ -7,9 +7,11 @@ import { ScheduleModal } from "@/components/dashboard/ScheduleModal";
 import { InvitePreviewModal } from "@/components/dashboard/SettingsAndInviteModals";
 import {
   AnalystReportsSection,
+  PlatformRatingsSection,
   PlatformTabsSection,
-  TrustedLogosAndRatings,
+  TrustedLogosStrip,
 } from "@/components/landing/AnalystAndPlatformSections";
+import { ZoomVirtualAgent } from "@/components/ui/ZoomVirtualAgent";
 import { HeroCarouselSection } from "@/components/landing/HeroCarouselSection";
 import { LandingNavbar } from "@/components/landing/LandingNavbar";
 import { MyNotesSpotlightSection } from "@/components/landing/MyNotesSpotlightSection";
@@ -81,13 +83,15 @@ export default function ZoomLandingPage() {
           onJoinMeeting={() => setJoinOpen(true)}
         />
 
+        <TrustedLogosStrip />
+
         <MyNotesSpotlightSection />
 
         <AnalystReportsSection />
 
         <PlatformTabsSection />
 
-        <TrustedLogosAndRatings />
+        <PlatformRatingsSection />
 
         <CustomerStoriesSection />
 
@@ -95,6 +99,7 @@ export default function ZoomLandingPage() {
       </main>
 
       <LandingFooter />
+      <ZoomVirtualAgent />
 
       {/* Direct Meet Modals from zoom.com Landing */}
       <JoinModal

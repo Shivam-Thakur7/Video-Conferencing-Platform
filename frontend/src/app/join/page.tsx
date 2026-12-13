@@ -275,7 +275,7 @@ export default function StandaloneJoinPage() {
             )}
           </div>
 
-          {/* Green rounded-square initial avatar (matches screenshot) */}
+          {/* Circular profile avatar matching zoom.us header */}
           <div className="relative">
             <button
               type="button"
@@ -283,7 +283,7 @@ export default function StandaloneJoinPage() {
                 setOpenMenu((m) => (m === "profile" ? null : "profile"))
               }
               aria-label="Account menu"
-              className="w-[30px] h-[30px] rounded-[6px] bg-[#007B83] hover:bg-[#006970] text-white text-[14px] font-semibold flex items-center justify-center transition-colors"
+              className="w-[32px] h-[32px] rounded-full bg-[#007B83] hover:bg-[#006970] text-white text-[13px] font-semibold flex items-center justify-center transition-colors"
             >
               {userInitial}
             </button>

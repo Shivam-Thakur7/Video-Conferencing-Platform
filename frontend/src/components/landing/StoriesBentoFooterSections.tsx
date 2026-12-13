@@ -2,19 +2,34 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, ChevronDown, Download } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, ChevronDown, Download, ExternalLink, X } from "lucide-react";
 import { ZoomLogo } from "@/components/ui/ZoomLogo";
 import {
   CUSTOMER_STORIES,
   FOOTER_COLUMNS,
   NEWS_BENTO_CARDS,
+  type CustomerStory,
 } from "@/config/zoomLandingData";
+
+function TheShareCoMark({ className = "w-7 h-7 text-white" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 36 28" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M5 12c4-5 10-5 14 0s8 5 12 0M5 18c4-5 10-5 14 0s8 5 12 0M11 8c3-3 7-3 10 0M15 22c3 3 7 3 10 0"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
 
 export function CustomerStoriesSection() {
   const [activeId, setActiveId] = useState(CUSTOMER_STORIES[0].id);
+  const [selectedStory, setSelectedStory] = useState<CustomerStory | null>(null);
 
   return (
-    <section id="stories" className="bg-white py-16 sm:py-20">
+    <section id="stories" className="bg-white py-14 sm:py-20">
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6">
         <div className="text-center">
           <div className="inline-flex items-center gap-2 text-[13px] font-medium text-[#0B5CFF]">
@@ -32,8 +47,9 @@ export function CustomerStoriesSection() {
             return (
               <div
                 key={story.id}
+                onMouseEnter={() => setActiveId(story.id)}
                 onClick={() => setActiveId(story.id)}
-                className={`relative rounded-[20px] text-white overflow-hidden cursor-pointer transition-all duration-[650ms] ease-[cubic-bezier(0.25,0.1,0.25,1)] ${
+                className={`group/story relative rounded-[20px] text-white overflow-hidden cursor-pointer shadow-[0_14px_34px_rgba(0,5,61,0.12)] transition-all duration-[650ms] ease-[cubic-bezier(0.25,0.1,0.25,1)] ${
                   expanded
                     ? "lg:flex-[8.5] min-h-[340px] lg:h-[500px]"
                     : "lg:flex-[1] min-h-[76px] lg:h-[500px] grayscale hover:grayscale-0"
@@ -42,21 +58,25 @@ export function CustomerStoriesSection() {
                 <img
                   src={story.bgImage}
                   alt={story.brand}
-                  className="absolute inset-0 w-full h-full object-cover"
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover/story:scale-[1.03]"
                 />
                 <div
-                  className="absolute inset-0"
+                  className="absolute inset-0 transition-opacity duration-500"
                   style={{
                     backgroundImage: expanded
-                      ? "linear-gradient(rgba(0, 0, 0, 0.32) 0px, rgba(0, 0, 0, 0.72))"
-                      : "linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.55))",
+                      ? "linear-gradient(100deg, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.45) 55%, rgba(0, 0, 0, 0.28) 100%)"
+                      : "linear-gradient(rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0.58))",
                   }}
                 />
 
                 {expanded ? (
                   <div className="relative z-10 h-full p-6 sm:p-10 flex flex-col justify-between">
                     <div>
-                      {story.logo ? (
+                      {story.customMark === "theshareco" ? (
+                        <div className="mb-5">
+                          <TheShareCoMark className="w-8 h-8 text-white" />
+                        </div>
+                      ) : story.logo ? (
                         <img
                           src={story.logo}
                           alt={story.brand}
@@ -80,18 +100,24 @@ export function CustomerStoriesSection() {
                           <span className="font-normal text-white/80">{story.role}</span>
                         </p>
                       </div>
-                      <Link
-                        href="/workspace"
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedStory(story);
+                        }}
                         aria-label={`Read ${story.brand} story`}
-                        className="w-11 h-11 rounded-full bg-white text-[#00053D] flex items-center justify-center shrink-0 hover:scale-105 transition-transform shadow-lg"
+                        className="w-11 h-11 rounded-full bg-white text-[#00053D] group-hover/story:bg-[#0B5CFF] group-hover/story:text-white flex items-center justify-center shrink-0 hover:scale-105 transition-all duration-300 shadow-lg"
                       >
                         <ArrowUpRight className="w-4 h-4" />
-                      </Link>
+                      </button>
                     </div>
                   </div>
                 ) : (
                   <div className="relative z-10 h-full flex items-center justify-center p-4">
-                    {story.logo ? (
+                    {story.customMark === "theshareco" ? (
+                      <TheShareCoMark className="w-8 h-8 text-white/95" />
+                    ) : story.logo ? (
                       <img
                         src={story.logo}
                         alt={story.brand}
@@ -109,6 +135,80 @@ export function CustomerStoriesSection() {
           })}
         </div>
       </div>
+
+      {/* Customer Story Detail Modal */}
+      {selectedStory && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setSelectedStory(null)}
+        >
+          <div
+            className="w-full max-w-[620px] rounded-[20px] bg-white text-[#232333] overflow-hidden shadow-2xl animate-modal-pop"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="relative h-48 overflow-hidden">
+              <img
+                src={selectedStory.bgImage}
+                alt={selectedStory.brand}
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent" />
+              <button
+                type="button"
+                onClick={() => setSelectedStory(null)}
+                aria-label="Close customer story"
+                className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-black/50 hover:bg-black/75 text-white flex items-center justify-center"
+              >
+                <X className="w-4 h-4" />
+              </button>
+              <div className="absolute bottom-4 left-6 right-6 text-white">
+                <div className="text-[12px] font-semibold uppercase tracking-wider text-[#90B7FF]">
+                  Customer Story • {selectedStory.brand}
+                </div>
+                <h3 className="mt-1 font-serif text-[22px] font-medium leading-snug">
+                  {selectedStory.headline}
+                </h3>
+              </div>
+            </div>
+
+            <div className="p-6 space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E6F0FF] text-[#0B5CFF] text-[12.5px] font-semibold">
+                <CheckCircle2 className="w-4 h-4" />
+                <span>{selectedStory.impactMetric}</span>
+              </div>
+
+              <p className="text-[14.5px] leading-relaxed text-[#39414E]">
+                {selectedStory.summary}
+              </p>
+
+              <blockquote className="rounded-xl bg-[#F7F9FC] border border-[#E5E8EE] p-4 text-[13.5px] text-[#232333]">
+                {selectedStory.quote}
+                <footer className="mt-2 font-semibold text-[#00053D]">
+                  — {selectedStory.author}, {selectedStory.role}
+                </footer>
+              </blockquote>
+
+              <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
+                <Link
+                  href="/workspace"
+                  className="inline-flex items-center justify-center h-10 px-5 rounded-[10px] bg-[#0B5CFF] hover:bg-[#0047D6] text-white text-[13.5px] font-semibold"
+                >
+                  Open Zoom Workplace
+                </Link>
+                <a
+                  href={selectedStory.articleUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#0B5CFF] hover:underline"
+                >
+                  <span>Read full story in new window</span>
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
@@ -138,7 +238,12 @@ export function NewsBentoAndCtaSection({
           </div>
 
           <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <div className="lg:col-span-4 zoom-bento-card rounded-[20px] p-6 text-white flex flex-col justify-between min-h-[397px] relative overflow-hidden group">
+            <a
+              href={left.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="lg:col-span-4 zoom-bento-card rounded-[16px] p-6 text-white flex flex-col justify-between min-h-[397px] relative overflow-hidden group"
+            >
               <div>
                 <h3 className="font-serif text-[20px] font-medium leading-[23px] tracking-[-0.4px]">
                   {left.title}
@@ -153,17 +258,21 @@ export function NewsBentoAndCtaSection({
                   alt="My Notes preview"
                   className="w-full h-[185px] object-cover object-top rounded-xl shadow-lg transition-transform duration-300 group-hover:scale-[1.02]"
                 />
-                <Link
-                  href="/workspace"
+                <span
                   aria-label={left.title}
-                  className="absolute bottom-2 right-2 w-10 h-10 rounded-full bg-white text-[#00053D] flex items-center justify-center hover:scale-105 transition-transform shadow-lg"
+                  className="absolute bottom-2 right-2 w-10 h-10 rounded-full bg-white group-hover:bg-[#0B5CFF] text-[#00053D] group-hover:text-white flex items-center justify-center group-hover:scale-105 transition-all shadow-lg"
                 >
                   <ArrowUpRight className="w-4 h-4" />
-                </Link>
+                </span>
               </div>
-            </div>
+            </a>
 
-            <div className="lg:col-span-4 zoom-bento-card rounded-[20px] p-6 text-white flex flex-col justify-between min-h-[397px] relative overflow-hidden group">
+            <a
+              href={middle.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="lg:col-span-4 zoom-bento-card rounded-[16px] p-6 text-white flex flex-col justify-between min-h-[397px] relative overflow-hidden group"
+            >
               <div>
                 <h3 className="font-serif text-[20px] font-medium leading-[23px] tracking-[-0.4px]">
                   {middle.title}
@@ -179,21 +288,23 @@ export function NewsBentoAndCtaSection({
                   alt="Zoom Emmy Award"
                   className="h-[195px] w-auto object-contain transition-transform duration-300 group-hover:scale-105"
                 />
-                <Link
-                  href="/workspace"
+                <span
                   aria-label={middle.title}
-                  className="absolute bottom-0 right-0 w-10 h-10 rounded-full bg-white text-[#00053D] flex items-center justify-center hover:scale-105 transition-transform shadow-lg"
+                  className="absolute bottom-0 right-0 w-10 h-10 rounded-full bg-white group-hover:bg-[#0B5CFF] text-[#00053D] group-hover:text-white flex items-center justify-center group-hover:scale-105 transition-all shadow-lg"
                 >
                   <ArrowUpRight className="w-4 h-4" />
-                </Link>
+                </span>
               </div>
-            </div>
+            </a>
 
             <div className="lg:col-span-4 flex flex-col gap-[19px]">
               {[topRight, bottomRight].map((card) => (
-                <div
+                <a
                   key={card.id}
-                  className="zoom-bento-card rounded-[20px] p-6 text-white flex flex-col justify-between min-h-[189px] relative group"
+                  href={card.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="zoom-bento-card rounded-[16px] p-6 text-white flex flex-col justify-between min-h-[189px] relative group"
                 >
                   <div className="pr-8">
                     <h3 className="font-serif text-[20px] font-medium leading-[23px] tracking-[-0.4px]">
@@ -203,14 +314,13 @@ export function NewsBentoAndCtaSection({
                       {card.description}
                     </p>
                   </div>
-                  <Link
-                    href="/workspace"
+                  <span
                     aria-label={card.title}
-                    className="self-end w-10 h-10 rounded-full bg-white text-[#00053D] flex items-center justify-center group-hover:scale-105 transition-transform shadow-lg"
+                    className="self-end w-10 h-10 rounded-full bg-white group-hover:bg-[#0B5CFF] text-[#00053D] group-hover:text-white flex items-center justify-center group-hover:scale-105 transition-all shadow-lg"
                   >
                     <ArrowUpRight className="w-4 h-4" />
-                  </Link>
-                </div>
+                  </span>
+                </a>
               ))}
             </div>
           </div>
@@ -225,19 +335,23 @@ export function NewsBentoAndCtaSection({
             for your business
           </h2>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={onGetStarted}
-              className="h-[46px] px-5 rounded-[10px] bg-[#0B5CFF] hover:bg-[#0047D6] text-white text-[16px] font-semibold transition-all duration-300 ease-in"
+            <a
+              href="/workspace"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => onGetStarted?.()}
+              className="inline-flex items-center justify-center h-[46px] px-5 rounded-[10px] bg-[#0B5CFF] hover:bg-[#0047D6] text-white text-[16px] font-semibold transition-all duration-300 ease-in"
             >
               Get started today
-            </button>
-            <Link
-              href="/workspace"
+            </a>
+            <a
+              href="/signin?mode=signup"
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center justify-center h-[46px] px-5 rounded-[10px] bg-[#F3F8FF] hover:bg-[#E6F0FF] border border-[#D1DEF2] text-[#00053D] text-[16px] font-semibold transition-all duration-300 ease-in"
             >
               Find your plan
-            </Link>
+            </a>
           </div>
         </div>
       </section>
@@ -281,9 +395,72 @@ export function LandingFooter() {
             </div>
           </div>
 
-          <div className="pt-2 md:pt-8">
-            <div className="text-[12px] font-semibold text-white/80">Get in touch</div>
-            <div className="mt-1 text-[20px] font-bold text-white">+1.888.799.9666</div>
+          <div className="pt-2 md:pt-8 space-y-5">
+            <div>
+              <div className="text-[12px] font-semibold text-white/80">Get in touch</div>
+              <div className="mt-1 text-[20px] font-bold text-white">+1.888.799.9666</div>
+            </div>
+
+            {/* Social Media Handles matching zoom.com footer */}
+            <div className="flex items-center gap-4 text-white">
+              <a
+                href="https://www.linkedin.com/company/zoom/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Zoom on LinkedIn"
+                className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 flex items-center justify-center text-white hover:text-[#8AB4FF] transition-colors"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4" aria-hidden="true">
+                  <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                </svg>
+              </a>
+              <a
+                href="https://www.facebook.com/zoom"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Zoom on Facebook"
+                className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 flex items-center justify-center text-white hover:text-[#8AB4FF] transition-colors"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4" aria-hidden="true">
+                  <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z" />
+                </svg>
+              </a>
+              <a
+                href="https://twitter.com/zoom"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Zoom on X"
+                className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 flex items-center justify-center text-white hover:text-[#8AB4FF] transition-colors"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4" aria-hidden="true">
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                </svg>
+              </a>
+              <a
+                href="https://www.youtube.com/zoommeetings"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Zoom on YouTube"
+                className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 flex items-center justify-center text-white hover:text-[#8AB4FF] transition-colors"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4" aria-hidden="true">
+                  <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z" />
+                </svg>
+              </a>
+              <a
+                href="https://www.instagram.com/zoom/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Zoom on Instagram"
+                className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 flex items-center justify-center text-white hover:text-[#8AB4FF] transition-colors"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4" aria-hidden="true">
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                </svg>
+              </a>
+            </div>
           </div>
         </div>
 

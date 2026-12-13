@@ -137,6 +137,22 @@ export const api = {
   getMeetingDetail: (meetingNumber: string) =>
     request<MeetingDetail>(`/api/meetings/${encodeURIComponent(meetingNumber)}`),
 
+  updateMeeting: (
+    meetingNumber: string,
+    payload: {
+      topic?: string;
+      agenda?: string;
+      start_time?: string;
+      duration_minutes?: number;
+      passcode?: string;
+      settings?: Partial<MeetingSettings>;
+    }
+  ) =>
+    request<Meeting>(`/api/meetings/${encodeURIComponent(meetingNumber)}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
   startMeeting: (meetingNumber: string) =>
     request<Meeting>(`/api/meetings/${encodeURIComponent(meetingNumber)}/start`, {
       method: "POST",

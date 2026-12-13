@@ -83,13 +83,14 @@ erDiagram
 ├── frontend/
 │   ├── public/zoom-assets/   # Cached Zoom marketing & UI media assets
 │   ├── src/
-│   │   ├── app/              # Next.js App Router pages (/, /workspace, /join, /meeting/schedule, /meeting/[id], /signin)
+│   │   ├── app/              # Next.js App Router pages (/, /workspace, /join, /meetings, /meetings/[id], /meeting/schedule, /meeting/[id], /signin)
 │   │   ├── components/
 │   │   │   ├── dashboard/    # Modals (Join, Schedule, QualityFeedback, Settings) & MeetingCard
 │   │   │   ├── landing/      # zoom.com LandingNavbar, HeroCarousel, MyNotes, Platform, Footer
 │   │   │   ├── meeting/      # PreJoinLobby, MeetingTopBar, ParticipantTile, Controls, Drawers
+│   │   │   ├── portal/       # ZoomPortalLayout shared by /meetings, /meetings/[id], /meeting/schedule
 │   │   │   ├── workplace/    # WorkplaceShell, Home, Chat, Meetings, Contacts & Resources views
-│   │   │   └── ui/           # ZoomLogo, Modal, Avatar, Toast, ProfilePopover
+│   │   │   └── ui/           # ZoomLogo, Modal, Avatar, Toast, ProfilePopover, ZoomVirtualAgent
 │   │   ├── config/           # Data-driven arrays (zoomData.ts, zoomLandingData.ts)
 │   │   ├── hooks/            # useMeetingRoom.ts (WebRTC + WebSocket state machine)
 │   │   ├── lib/api.ts        # Typed API client & invite/URL parsers

@@ -5,12 +5,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Calendar,
+  CheckCircle2,
   ChevronDown,
   ChevronRight,
   Download,
   Globe,
   Grid,
+  LogIn,
   Menu,
+  PhoneCall,
   PlusSquare,
   Search,
   Sparkles,
@@ -19,6 +22,7 @@ import {
 } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 import { ZoomLogo } from "@/components/ui/ZoomLogo";
+import { setAuthToken } from "@/lib/api";
 import { type MeetActionId } from "@/config/zoomData";
 import {
   AI_MEGA_CATEGORIES,
@@ -65,6 +69,8 @@ export function LandingNavbar({
   const [searchInput, setSearchInput] = useState("");
   const [selectedLang, setSelectedLang] = useState("English");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [contactSalesOpen, setContactSalesOpen] = useState(false);
+  const [contactSubmitted, setContactSubmitted] = useState(false);
 
   const navRef = useRef<HTMLDivElement>(null);
 
@@ -297,6 +303,14 @@ export function LandingNavbar({
             )}
           </div>
 
+          <Link
+            href="/signin"
+            onClick={() => setOpenMenu(null)}
+            className={`hidden xl:inline-flex items-center px-3 py-2 rounded-[10px] text-[14px] font-medium whitespace-nowrap transition-colors ${textColor} ${hoverBg}`}
+          >
+            Sign In
+          </Link>
+
           <a
             href="#cta"
             onClick={() => setOpenMenu(null)}
@@ -305,25 +319,27 @@ export function LandingNavbar({
             Support
           </a>
 
-          {/* Secondary CTA: exact rgb(230, 240, 255) #E6F0FF ice-blue pill matching zoom_nav_exact.json */}
-          <Link
-            href="/workspace"
-            className="hidden lg:inline-flex items-center justify-center h-[46px] px-5 rounded-[12px] bg-[#E6F0FF] hover:bg-[#D5E6FF] border border-[#E6F0FF] text-[#00053D] text-[14px] font-semibold leading-[14px] transition-all duration-300"
-          >
-            Open Workplace
-          </Link>
-
-          {/* Primary CTA: 128x46px exact zoom_exact_specs.json */}
+          {/* Secondary CTA: Contact Sales pill matching zoom.com */}
           <button
             type="button"
             onClick={() => {
               setOpenMenu(null);
-              onMeetAction("host");
+              setContactSubmitted(false);
+              setContactSalesOpen(true);
             }}
-            className="hidden lg:inline-flex items-center justify-center h-[46px] px-5 rounded-[12px] bg-[#0B5CFF] hover:bg-[#0047D6] text-white text-[14px] font-semibold transition-all duration-300"
+            className="hidden lg:inline-flex items-center justify-center h-[42px] px-4 rounded-[12px] bg-[#E6F0FF] hover:bg-white border border-[#D8E5FA] text-[#00053D] text-[14px] font-semibold leading-none whitespace-nowrap transition-all duration-200"
           >
-            Host Meeting
+            Contact Sales
           </button>
+
+          {/* Primary CTA: Open Workplace */}
+          <Link
+            href="/workspace"
+            onClick={() => setOpenMenu(null)}
+            className="hidden lg:inline-flex items-center justify-center h-[42px] px-4 rounded-[12px] bg-[#0B5CFF] hover:bg-[#0047D6] text-white text-[14px] font-semibold leading-none whitespace-nowrap transition-all duration-200"
+          >
+            Open Workplace
+          </Link>
 
           {/* 9-Dot App Launcher Grid (matches Image 6) */}
           <div className="relative hidden lg:block">
@@ -445,65 +461,67 @@ export function LandingNavbar({
             </button>
 
             {openMenu === "profile" && (
-              <div className="absolute right-0 mt-2.5 w-64 bg-white text-[#222325] rounded-2xl shadow-[0_24px_64px_rgba(0,5,61,0.22)] border border-[#E5E8EE] p-4 z-50 animate-dropdown-fade">
-                <div className="flex items-center gap-3 pb-3.5 border-b border-[#EFF2F6]">
+              <div className="absolute right-0 mt-2.5 w-[272px] bg-white text-[#222325] rounded-[16px] shadow-[0_24px_64px_rgba(0,5,61,0.22)] border border-[#E5E8EE] p-3.5 z-50 animate-dropdown-fade">
+                <div className="flex items-center gap-3 p-2.5 rounded-[12px] bg-[#F4F8FF]">
                   <Avatar
                     name={user?.display_name || "Shivam Thakur"}
                     initials={user?.avatar_initials || "ST"}
-                    color={user?.avatar_color || "#0B5CFF"}
+                    color="#0B5CFF"
                     size="md"
                   />
-                  <div className="text-[14px] font-bold uppercase tracking-wide text-[#00053D] truncate">
-                    {user?.display_name || "SHIVAM THAKUR"}
+                  <div className="text-[15px] font-semibold text-[#00053D] truncate">
+                    {user?.display_name || "Shivam Thakur"}
                   </div>
                 </div>
 
-                <div className="py-1 divide-y divide-[#EFF2F6] text-[13px] font-medium">
+                <div className="mt-1.5 px-1.5 divide-y divide-[#EFF2F6] text-[14px] font-semibold text-[#222325]">
                   <Link
                     href="/workspace"
                     onClick={() => setOpenMenu(null)}
-                    className="block py-2.5 hover:text-[#0B5CFF]"
+                    className="block py-2.5 hover:text-[#0B5CFF] transition-colors"
                   >
                     Settings
                   </Link>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setOpenMenu(null);
-                      onMeetAction("join");
-                    }}
-                    className="block w-full text-left py-2.5 hover:text-[#0B5CFF]"
+                  <Link
+                    href="/signin?mode=signup"
+                    onClick={() => setOpenMenu(null)}
+                    className="block py-2.5 hover:text-[#0B5CFF] transition-colors"
                   >
-                    Join as Guest
-                  </button>
+                    Add Account
+                  </Link>
                   <Link
                     href="/workspace"
                     onClick={() => setOpenMenu(null)}
-                    className="block py-2.5 hover:text-[#0B5CFF]"
+                    className="block py-2.5 hover:text-[#0B5CFF] transition-colors"
                   >
                     Web App
                   </Link>
                   <Link
-                    href="/workspace"
-                    onClick={() => setOpenMenu(null)}
-                    className="block py-2.5 hover:text-[#0B5CFF]"
+                    href="/signin"
+                    onClick={() => {
+                      setAuthToken(null);
+                      setOpenMenu(null);
+                    }}
+                    className="block py-2.5 hover:text-[#0B5CFF] transition-colors"
                   >
-                    Personal Meeting ({user?.formatted_pmi || "842 519 3041"})
+                    Sign Out
                   </Link>
                 </div>
 
                 <Link
                   href="/workspace"
                   onClick={() => setOpenMenu(null)}
-                  className="mt-2 flex items-center gap-2.5 p-3 rounded-xl bg-[#EAF2FF] hover:bg-[#DCEAFE] transition-colors"
+                  className="mt-2.5 flex items-center gap-3 p-3 rounded-[12px] bg-[#F2F6FC] hover:bg-[#E6EFFD] transition-colors"
                 >
-                  <span className="w-8 h-8 rounded-lg bg-[#0B5CFF] text-white flex items-center justify-center shrink-0">
+                  <span className="w-8 h-8 rounded-[8px] bg-[#0B5CFF] text-white flex items-center justify-center shrink-0">
                     <Download className="w-4 h-4" />
                   </span>
                   <span>
-                    <span className="block text-[11px] text-[#5E6670]">Open on web</span>
-                    <span className="block text-[13px] font-bold text-[#00053D]">
-                      Workplace Center
+                    <span className="block text-[11px] text-[#5E6670] font-normal">
+                      Install on desktop
+                    </span>
+                    <span className="block text-[13.5px] font-bold text-[#00053D]">
+                      Download center
                     </span>
                   </span>
                 </Link>
@@ -758,6 +776,25 @@ export function LandingNavbar({
             </a>
           </div>
           <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#EFF2F6]">
+            <Link
+              href="/signin"
+              onClick={() => setMobileOpen(false)}
+              className="h-10 rounded-xl bg-[#F3F8FF] text-[#00053D] text-[13px] font-semibold flex items-center justify-center gap-1.5"
+            >
+              <LogIn className="w-4 h-4" />
+              Sign In
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                setContactSubmitted(false);
+                setContactSalesOpen(true);
+              }}
+              className="h-10 rounded-xl bg-[#F3F8FF] text-[#00053D] text-[13px] font-semibold"
+            >
+              Contact Sales
+            </button>
             <button
               type="button"
               onClick={() => {
@@ -786,6 +823,95 @@ export function LandingNavbar({
           >
             Open Workplace Dashboard
           </Link>
+        </div>
+      )}
+
+      {/* Contact Sales Modal */}
+      {contactSalesOpen && (
+        <div
+          className="fixed inset-0 z-[60] bg-black/55 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setContactSalesOpen(false)}
+        >
+          <div
+            className="w-full max-w-[460px] rounded-[18px] bg-white text-[#232333] p-6 shadow-2xl animate-modal-pop"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-[20px] font-bold text-[#00053D]">Contact Zoom Sales</h3>
+                <p className="mt-1 text-[13px] text-[#5E6670]">
+                  Connect with a solutions specialist or call +1.888.799.9666.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setContactSalesOpen(false)}
+                aria-label="Close Contact Sales"
+                className="p-1.5 rounded-lg text-[#5E6670] hover:bg-[#F3F6FA]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {contactSubmitted ? (
+              <div className="mt-5 rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-[13.5px] text-emerald-800 space-y-2">
+                <div className="flex items-center gap-2 font-semibold">
+                  <CheckCircle2 className="w-4 h-4" />
+                  Request received
+                </div>
+                <p>
+                  Our enterprise team will reach out shortly. Meanwhile you can start an instant meeting in Zoom Workplace.
+                </p>
+                <Link
+                  href="/workspace"
+                  onClick={() => setContactSalesOpen(false)}
+                  className="inline-flex items-center justify-center h-9 px-4 rounded-lg bg-[#0B5CFF] text-white text-[13px] font-semibold mt-1"
+                >
+                  Open Workplace
+                </Link>
+              </div>
+            ) : (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setContactSubmitted(true);
+                }}
+                className="mt-5 space-y-3"
+              >
+                <input
+                  type="text"
+                  required
+                  defaultValue={user?.display_name || ""}
+                  placeholder="Full name"
+                  className="w-full h-10 px-3.5 rounded-[10px] border border-[#D4DAE3] text-[13.5px] focus:outline-none focus:border-[#0B5CFF]"
+                />
+                <input
+                  type="email"
+                  required
+                  defaultValue={user?.email || ""}
+                  placeholder="Work email"
+                  className="w-full h-10 px-3.5 rounded-[10px] border border-[#D4DAE3] text-[13.5px] focus:outline-none focus:border-[#0B5CFF]"
+                />
+                <textarea
+                  rows={3}
+                  placeholder="Tell us about your team's collaboration needs..."
+                  className="w-full p-3 rounded-[10px] border border-[#D4DAE3] text-[13.5px] focus:outline-none focus:border-[#0B5CFF]"
+                />
+                <div className="flex items-center justify-between pt-1">
+                  <span className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#00053D]">
+                    <PhoneCall className="w-3.5 h-3.5 text-[#0B5CFF]" />
+                    +1.888.799.9666
+                  </span>
+                  <button
+                    type="submit"
+                    className="h-10 px-5 rounded-[10px] bg-[#0B5CFF] hover:bg-[#0047D6] text-white text-[13.5px] font-semibold"
+                  >
+                    Request a Demo
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
         </div>
       )}
     </header>

@@ -1,62 +1,26 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   AlertCircle,
   AlertTriangle,
   Calendar,
-  Check,
-  CheckCircle2,
   ChevronDown,
   ChevronLeft,
-  ChevronRight,
-  Copy,
   ExternalLink,
   FileText,
   Info,
-  Link2,
-  MessageCircle,
   Monitor,
-  Play,
-  Search,
-  Star,
 } from "lucide-react";
-import { ProfilePopover } from "@/components/ui/ProfilePopover";
-import { ZoomLogo } from "@/components/ui/ZoomLogo";
+import { ZoomPortalLayout } from "@/components/portal/ZoomPortalLayout";
 import {
   DEFAULT_MEETING_SETTINGS,
   TIMEZONE_OPTIONS,
 } from "@/config/zoomData";
-import { api, buildInviteUrl, formatZoomInvitation } from "@/lib/api";
-import type { Meeting, MeetingSettings, User } from "@/types/zoom";
-
-const SIDEBAR_PRODUCTS: Array<{
-  label: string;
-  href: string;
-  badge?: string;
-  external?: boolean;
-  active?: boolean;
-}> = [
-  { label: "AI", href: "/workspace", badge: "New", external: true },
-  { label: "Meetings", href: "/meeting/schedule", active: true },
-  { label: "Recordings", href: "/workspace" },
-  { label: "Summaries", href: "/workspace" },
-  { label: "Hub", href: "/workspace", badge: "New", external: true },
-  { label: "Whiteboards", href: "/workspace", external: true },
-  { label: "Notes", href: "/workspace" },
-  { label: "Clips", href: "/workspace", external: true },
-  { label: "Canvas", href: "/workspace", external: true },
-  { label: "Paper", href: "/workspace", external: true },
-  { label: "Sheets", href: "/workspace", external: true },
-  { label: "Slides", href: "/workspace", external: true },
-  { label: "Tasks", href: "/workspace", external: true },
-  { label: "Scheduler", href: "/workspace", external: true },
-  { label: "Discover More Products", href: "/" },
-];
-
-const SIDEBAR_GROUPS = ["My Account", "Admin", "Support"];
+import { api } from "@/lib/api";
+import type { MeetingSettings, User } from "@/types/zoom";
 
 const TIME_OPTIONS = [
   "12:00",
@@ -88,68 +52,6 @@ const HOUR_OPTIONS = [0, 1, 2, 3, 4, 5, 6];
 const MINUTE_OPTIONS = [0, 15, 30, 40, 45];
 const RECURRENCE_OPTIONS = ["Daily", "Weekly", "Monthly", "No Fixed Time"];
 
-const FOOTER_COLUMNS = [
-  {
-    title: "About",
-    links: [
-      "Zoom Blog",
-      "Customers",
-      "Our Team",
-      "Careers",
-      "Integrations",
-      "Partners",
-      "Investors",
-      "Press",
-      "Sustainability & ESG",
-      "Zoom Cares",
-      "Media Kit",
-      "How to Videos",
-      "Developer Platform",
-      "Zoom Ventures",
-      "Zoom Merchandise Store",
-    ],
-  },
-  {
-    title: "Download",
-    links: [
-      "Zoom Workplace App",
-      "Zoom Rooms Client",
-      "Browser Extension",
-      "Outlook Plug-in",
-      "Zoom Plugin for HCL Notes",
-      "Zoom Plugin Admin Tool for HCL Notes",
-      "Android App",
-      "Zoom Virtual Backgrounds",
-    ],
-  },
-  {
-    title: "Sales",
-    links: [
-      "1.888.799.9666",
-      "Contact Sales",
-      "Plans & Pricing",
-      "Request a Demo",
-      "Webinars and Events",
-      "Zoom Experience Center",
-    ],
-  },
-  {
-    title: "Support",
-    links: [
-      "Test Zoom",
-      "Account",
-      "Support Center",
-      "Learning Center",
-      "Zoom Community",
-      "Feedback",
-      "Contact Us",
-      "Accessibility",
-      "Developer support",
-      "Privacy, Security, Legal Policies, and Modern Slavery Act Transparency Statement",
-    ],
-  },
-];
-
 function getInitialDateTime() {
   const d = new Date();
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -164,17 +66,15 @@ function to24Hour(time12: string, unit: "AM" | "PM"): string {
   return `${String(h).padStart(2, "0")}:${mStr}`;
 }
 
-export default function ScheduleMeetingPage() {
+function ScheduleMeetingContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const editMeetingNumber = searchParams.get("edit");
+  const templateTopic = searchParams.get("topic");
   const [user, setUser] = useState<User | null>(null);
-  const [openMenu, setOpenMenu] = useState<"host" | "webapp" | "profile" | null>(
-    null
-  );
-  const [expandedGroup, setExpandedGroup] = useState<Record<string, boolean>>({});
-  const headerRef = useRef<HTMLElement>(null);
 
   // Form state matching live zoom.us/meeting/schedule
-  const [topic, setTopic] = useState("My Meeting");
+  const [topic, setTopic] = useState(templateTopic || "My Meeting");
   const [showDesc, setShowDesc] = useState(false);
   const [description, setDescription] = useState("");
   const [date, setDate] = useState("");
@@ -207,12 +107,18 @@ export default function ScheduleMeetingPage() {
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [savedMeeting, setSavedMeeting] = useState<Meeting | null>(null);
-  const [copiedUrl, setCopiedUrl] = useState(false);
-  const [copiedInvite, setCopiedInvite] = useState(false);
 
   useEffect(() => {
     setDate(getInitialDateTime());
+    if (!editMeetingNumber) {
+      const nextSlot = new Date(Date.now() + 60 * 60 * 1000);
+      let h = nextSlot.getHours();
+      const unit: "AM" | "PM" = h >= 12 ? "PM" : "AM";
+      h = h % 12 || 12;
+      const mins = nextSlot.getMinutes() >= 30 ? "30" : "00";
+      setStartTime(`${h}:${mins}`);
+      setStartUnit(unit);
+    }
     api
       .getDashboard()
       .then((d) => {
@@ -220,57 +126,39 @@ export default function ScheduleMeetingPage() {
         if (d.user.timezone) setTimezone(d.user.timezone);
       })
       .catch(() => {});
-  }, []);
+  }, [editMeetingNumber]);
 
   useEffect(() => {
-    const onDown = (e: MouseEvent) => {
-      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
-        setOpenMenu(null);
-      }
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpenMenu(null);
-    };
-    window.addEventListener("mousedown", onDown);
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("mousedown", onDown);
-      window.removeEventListener("keydown", onKey);
-    };
-  }, []);
+    if (!editMeetingNumber) return;
+    api
+      .getMeetingDetail(editMeetingNumber)
+      .then((detail) => {
+        setTopic(detail.topic);
+        if (detail.agenda) {
+          setDescription(detail.agenda);
+          setShowDesc(true);
+        }
+        const dt = new Date(detail.start_time);
+        const pad = (n: number) => String(n).padStart(2, "0");
+        setDate(`${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`);
+        let h = dt.getHours();
+        const unit: "AM" | "PM" = h >= 12 ? "PM" : "AM";
+        h = h % 12 || 12;
+        const m = dt.getMinutes() >= 30 ? "30" : "00";
+        setStartTime(`${h}:${m}`);
+        setStartUnit(unit);
+        setDurationHours(Math.floor(detail.duration_minutes / 60));
+        setDurationMinutes(detail.duration_minutes % 60);
+        setPasscode(detail.passcode);
+        if (detail.settings) setSettings(detail.settings);
+      })
+      .catch(() => {});
+  }, [editMeetingNumber]);
 
   const totalMinutes = useMemo(() => {
     const total = durationHours * 60 + durationMinutes;
     return total > 0 ? total : 40;
   }, [durationHours, durationMinutes]);
-
-  const handleInstantHost = async (
-    mode: "video_off" | "video_on" | "share_only"
-  ) => {
-    setOpenMenu(null);
-    try {
-      const created = await api.createMeeting({
-        topic: `${user?.display_name || "Shivam Thakur"}'s Zoom Meeting`,
-        meeting_type: 1,
-        duration_minutes: 45,
-        settings: { host_video: mode === "video_on" },
-      });
-      const qs = new URLSearchParams({
-        host: "true",
-        name: user?.display_name || "Shivam Thakur",
-      });
-      if (mode === "video_off") qs.set("video", "off");
-      if (mode === "share_only") {
-        qs.set("video", "off");
-        qs.set("share", "true");
-      }
-      router.push(`/meeting/${created.meeting_number}?${qs.toString()}`);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Could not start instant meeting."
-      );
-    }
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -286,19 +174,27 @@ export default function ScheduleMeetingPage() {
       const startIso = date
         ? new Date(`${date}T${time24}`).toISOString()
         : new Date(Date.now() + 30 * 60 * 1000).toISOString();
-      const created = await api.createMeeting({
-        topic: topic.trim(),
-        agenda: description.trim() || undefined,
-        meeting_type: isRecurring ? 3 : 2,
-        start_time: startIso,
-        duration_minutes: totalMinutes,
-        timezone,
-        passcode: passcode.trim() || undefined,
-        use_pmi: usePmi,
-        settings,
-      });
-      setSavedMeeting(created);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      const saved = editMeetingNumber
+        ? await api.updateMeeting(editMeetingNumber, {
+            topic: topic.trim(),
+            agenda: description.trim() || undefined,
+            start_time: startIso,
+            duration_minutes: totalMinutes,
+            passcode: passcode.trim() || undefined,
+            settings,
+          })
+        : await api.createMeeting({
+            topic: topic.trim(),
+            agenda: description.trim() || undefined,
+            meeting_type: isRecurring ? 3 : 2,
+            start_time: startIso,
+            duration_minutes: totalMinutes,
+            timezone,
+            passcode: passcode.trim() || undefined,
+            use_pmi: usePmi,
+            settings,
+          });
+      router.push(`/meetings/${saved.meeting_number}`);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Failed to schedule meeting."
@@ -308,367 +204,20 @@ export default function ScheduleMeetingPage() {
     }
   };
 
-  const userInitial = (user?.display_name || "S").charAt(0).toUpperCase();
-
   return (
-    <div
-      style={{ fontFamily: "var(--font-portal)" }}
-      className="min-h-screen flex flex-col bg-white text-[#232333] text-[14px] leading-[20px] font-normal tracking-[-0.005em]"
-    >
-      {/* Top Black Resource Bar (40px, #00031F) matching live Zoom */}
-      <div className="hidden md:flex h-[40px] bg-[#00031F] text-white px-6 items-center justify-end gap-5 text-[12px] font-semibold">
-        <button
-          type="button"
-          className="inline-flex items-center gap-1.5 hover:text-[#9FC5FF] transition-colors"
-        >
-          <Search className="w-3.5 h-3.5" />
-          <span>Search</span>
-        </button>
-        <Link href="/#cta" className="hover:text-[#9FC5FF] transition-colors">
-          Support
-        </Link>
-        <span className="text-white/90">1.888.799.9666</span>
-        <span className="h-3.5 w-px bg-white/25" />
-        <Link href="/#cta" className="hover:text-[#9FC5FF] transition-colors">
-          Contact Sales
-        </Link>
-        <Link href="/#cta" className="hover:text-[#9FC5FF] transition-colors">
-          Request a Demo
-        </Link>
-      </div>
-
-      {/* Main White Portal Header (64px) matching live Zoom */}
-      <header
-        ref={headerRef}
-        className="h-[64px] px-4 sm:px-6 bg-white border-b border-[#ECEEF2] flex items-center justify-between gap-4 sticky top-0 z-40"
+    <ZoomPortalLayout user={user} activeItem="Meetings">
+      <Link
+        href="/meetings"
+        className="inline-flex items-center gap-1 text-[14px] text-[#0D6BDE] hover:underline"
       >
-        <div className="flex items-center gap-7 min-w-0">
-          <Link href="/" aria-label="Zoom Home" className="shrink-0">
-            <ZoomLogo tone="blue" />
-          </Link>
-          <nav className="hidden lg:flex items-center gap-6 text-[12px] font-semibold text-[#3F4552] leading-[64px]">
-            <Link href="/" className="hover:text-[#0B5CFF]">
-              Products
-            </Link>
-            <Link href="/" className="hover:text-[#0B5CFF]">
-              Solutions
-            </Link>
-            <Link href="/" className="hover:text-[#0B5CFF]">
-              Resources
-            </Link>
-            <Link href="/#cta" className="hover:text-[#0B5CFF] whitespace-nowrap">
-              Plans &amp; Pricing
-            </Link>
-          </nav>
-        </div>
+        <ChevronLeft className="w-4 h-4" />
+        <span>Back to Meetings</span>
+      </Link>
 
-        <nav className="flex items-center gap-4 sm:gap-5 text-[12px] font-semibold text-[#232333] leading-[64px] shrink-0">
-          <Link
-            href="/meeting/schedule"
-            className="hidden sm:inline-block hover:text-[#0B5CFF]"
-          >
-            Schedule
-          </Link>
-          <Link href="/join" className="hover:text-[#0B5CFF]">
-            Join
-          </Link>
-
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setOpenMenu((m) => (m === "host" ? null : "host"))}
-              className="inline-flex items-center gap-1 hover:text-[#0B5CFF]"
-            >
-              <span>Host</span>
-              <ChevronDown className="w-3.5 h-3.5" />
-            </button>
-            {openMenu === "host" && (
-              <div className="absolute right-0 top-[calc(100%+10px)] w-[176px] rounded-[10px] bg-white border border-[#E5E8EE] shadow-xl py-1.5 z-50 text-[13px] font-medium">
-                <button
-                  type="button"
-                  onClick={() => handleInstantHost("video_off")}
-                  className="w-full text-left px-4 py-2 hover:bg-[#F3F8FF] hover:text-[#0B5CFF]"
-                >
-                  With Video Off
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleInstantHost("video_on")}
-                  className="w-full text-left px-4 py-2 hover:bg-[#F3F8FF] hover:text-[#0B5CFF]"
-                >
-                  With Video On
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleInstantHost("share_only")}
-                  className="w-full text-left px-4 py-2 hover:bg-[#F3F8FF] hover:text-[#0B5CFF]"
-                >
-                  Screen Share Only
-                </button>
-              </div>
-            )}
-          </div>
-
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() =>
-                setOpenMenu((m) => (m === "webapp" ? null : "webapp"))
-              }
-              className="inline-flex items-center gap-1 hover:text-[#0B5CFF] whitespace-nowrap"
-            >
-              <span>Web App</span>
-              <ChevronDown className="w-3.5 h-3.5" />
-            </button>
-            {openMenu === "webapp" && (
-              <div className="absolute right-0 top-[calc(100%+10px)] w-[184px] rounded-[10px] bg-white border border-[#E5E8EE] shadow-xl py-1.5 z-50 text-[13px] font-medium">
-                <Link
-                  href="/workspace"
-                  className="block px-4 py-2 hover:bg-[#F3F8FF] hover:text-[#0B5CFF]"
-                >
-                  Open Workplace
-                </Link>
-                <Link
-                  href="/join"
-                  className="block px-4 py-2 hover:bg-[#F3F8FF] hover:text-[#0B5CFF]"
-                >
-                  Join a Meeting
-                </Link>
-              </div>
-            )}
-          </div>
-
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() =>
-                setOpenMenu((m) => (m === "profile" ? null : "profile"))
-              }
-              aria-label="Profile options"
-              className="w-[30px] h-[30px] rounded-[6px] bg-[#007B83] text-white text-[13px] font-semibold flex items-center justify-center"
-            >
-              {userInitial}
-            </button>
-            {openMenu === "profile" && (
-              <ProfilePopover
-                user={user}
-                onClose={() => setOpenMenu(null)}
-              />
-            )}
-          </div>
-        </nav>
-      </header>
-
-      {/* Main Layout: 300px Left Sidebar + Content Body */}
-      <div className="flex-1 flex min-w-0">
-        {/* Left Sidebar (300px, bg #F7F7FA) matching live Zoom */}
-        <aside className="hidden lg:flex w-[300px] shrink-0 bg-[#F7F7FA] py-2 flex-col justify-start">
-          <Link
-            href="/workspace"
-            className="mx-1.5 px-3 min-h-[32px] py-[3px] rounded-[12px] flex items-center text-[14px] text-[#232333] hover:bg-[#ECEFF5]"
-          >
-            Home
-          </Link>
-
-          <div className="mt-2 px-4 py-1.5 text-[12px] text-[#7D828C]">
-            My Products
-          </div>
-
-          <div className="flex flex-col">
-            {SIDEBAR_PRODUCTS.map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                className={`mx-1.5 px-3 min-h-[32px] py-[3px] rounded-[12px] flex items-center justify-between text-[14px] transition-colors ${
-                  item.active
-                    ? "bg-[#F2F8FF] text-[#0D6BDE] font-normal"
-                    : "text-[#232333] hover:bg-[#ECEFF5] font-normal"
-                }`}
-              >
-                <span className="truncate">{item.label}</span>
-                <span className="flex items-center gap-1.5 shrink-0">
-                  {item.badge && (
-                    <span className="px-1.5 py-0.5 rounded bg-[#E6F0FF] text-[#0B5CFF] text-[10px] font-semibold leading-none">
-                      {item.badge}
-                    </span>
-                  )}
-                  {item.external && (
-                    <ExternalLink className="w-3.5 h-3.5 text-[#7B818C]" />
-                  )}
-                </span>
-              </Link>
-            ))}
-          </div>
-
-          <div className="mt-2 flex flex-col border-t border-[#ECEFF4] pt-2">
-            {SIDEBAR_GROUPS.map((group) => {
-              const isOpen = Boolean(expandedGroup[group]);
-              return (
-                <button
-                  key={group}
-                  type="button"
-                  onClick={() =>
-                    setExpandedGroup((prev) => ({
-                      ...prev,
-                      [group]: !prev[group],
-                    }))
-                  }
-                  className="mx-2 px-2 py-2 rounded-[8px] flex items-center gap-1.5 text-[14px] text-[#232333] hover:bg-[#ECEFF5] text-left"
-                >
-                  <ChevronRight
-                    className={`w-3.5 h-3.5 text-[#6E7680] transition-transform ${
-                      isOpen ? "rotate-90" : ""
-                    }`}
-                  />
-                  <span>{group}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Upgrade to Pro pill button matching live Zoom */}
-          <div className="px-6 mt-5">
-            <Link
-              href="/#cta"
-              className="inline-flex items-center justify-center gap-1.5 h-[32px] px-[14px] rounded-[24px] border border-[#00F0EA] bg-transparent text-[#0B5CFF] hover:bg-[#E6F0FF]/50 text-[14px] leading-[18px] font-normal transition-colors"
-            >
-              <Star className="w-3.5 h-3.5 fill-current" />
-              <span>Upgrade to Pro</span>
-            </Link>
-          </div>
-        </aside>
-
-        {/* Main Content Body (padding 32px) */}
-        <main className="flex-1 min-w-0 p-5 sm:p-8 bg-white">
-          <Link
-            href="/workspace"
-            className="inline-flex items-center gap-1 text-[14px] text-[#0D6BDE] hover:underline"
-          >
-            <ChevronLeft className="w-4 h-4" />
-            <span>Back to Meetings</span>
-          </Link>
-
-          {savedMeeting ? (
-            <div className="mt-5 max-w-[820px] space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[#ECEEF2]">
-                <div>
-                  <div className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full mb-2">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    Meeting scheduled &amp; saved
-                  </div>
-                  <h1 className="text-[20px] font-semibold text-[#222325]">
-                    {savedMeeting.topic}
-                  </h1>
-                </div>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    await api.startMeeting(savedMeeting.meeting_number).catch(() => {});
-                    router.push(
-                      `/meeting/${savedMeeting.meeting_number}?host=true&name=${encodeURIComponent(
-                        user?.display_name || "Shivam Thakur"
-                      )}`
-                    );
-                  }}
-                  className="inline-flex items-center gap-2 h-[34px] px-4 rounded-[12px] bg-[#0D6BDE] hover:bg-[#0B5CFF] text-white text-[14px] font-medium"
-                >
-                  <Play className="w-3.5 h-3.5 fill-current" />
-                  Start this Meeting
-                </button>
-              </div>
-
-              <dl className="divide-y divide-[#ECEEF2] text-[14px]">
-                <div className="py-3 grid sm:grid-cols-[170px_1fr] gap-2">
-                  <dt className="text-[#5E6670]">Time</dt>
-                  <dd>
-                    {new Date(savedMeeting.start_time).toLocaleString()} (
-                    {savedMeeting.timezone}) • {savedMeeting.duration_minutes} min
-                  </dd>
-                </div>
-                <div className="py-3 grid sm:grid-cols-[170px_1fr] gap-2">
-                  <dt className="text-[#5E6670]">Meeting ID</dt>
-                  <dd className="font-mono">
-                    {savedMeeting.formatted_meeting_number}
-                  </dd>
-                </div>
-                <div className="py-3 grid sm:grid-cols-[170px_1fr] gap-2">
-                  <dt className="text-[#5E6670]">Passcode</dt>
-                  <dd className="font-mono">{savedMeeting.passcode}</dd>
-                </div>
-                <div className="py-3 grid sm:grid-cols-[170px_1fr] gap-2 items-center">
-                  <dt className="text-[#5E6670]">Invite Link</dt>
-                  <dd className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1 text-[13px] font-mono text-[#0D6BDE] break-all">
-                      <Link2 className="w-3.5 h-3.5 shrink-0" />
-                      {buildInviteUrl(savedMeeting)}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        await navigator.clipboard.writeText(
-                          buildInviteUrl(savedMeeting)
-                        );
-                        setCopiedUrl(true);
-                        setTimeout(() => setCopiedUrl(false), 1800);
-                      }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[8px] border border-[#C1C6CE] text-[12px] hover:bg-[#F4F6FA]"
-                    >
-                      {copiedUrl ? (
-                        <Check className="w-3.5 h-3.5 text-emerald-600" />
-                      ) : (
-                        <Copy className="w-3.5 h-3.5" />
-                      )}
-                      {copiedUrl ? "Copied" : "Copy Link"}
-                    </button>
-                  </dd>
-                </div>
-              </dl>
-
-              <div className="rounded-[12px] bg-[#F7F7FA] border border-[#E2E6EC] p-4">
-                <pre className="whitespace-pre-wrap text-[12.5px] font-mono leading-relaxed">
-                  {formatZoomInvitation(savedMeeting)}
-                </pre>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    await navigator.clipboard.writeText(
-                      formatZoomInvitation(savedMeeting)
-                    );
-                    setCopiedInvite(true);
-                    setTimeout(() => setCopiedInvite(false), 1800);
-                  }}
-                  className="mt-3 h-[32px] px-3.5 rounded-[12px] bg-[#F1F4F6] hover:bg-[#E4E9EF] text-[#0D6BDE] text-[13px] font-medium inline-flex items-center gap-1.5"
-                >
-                  {copiedInvite ? (
-                    <Check className="w-3.5 h-3.5" />
-                  ) : (
-                    <Copy className="w-3.5 h-3.5" />
-                  )}
-                  {copiedInvite ? "Copied Invitation" : "Copy Invitation"}
-                </button>
-              </div>
-
-              <div className="flex flex-wrap gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setSavedMeeting(null)}
-                  className="h-[32px] px-3.5 rounded-[12px] bg-[#F1F4F6] text-[#0D6BDE] text-[14px]"
-                >
-                  Schedule Another
-                </button>
-                <Link
-                  href="/workspace"
-                  className="h-[32px] px-3.5 rounded-[12px] bg-[#0D6BDE] text-white text-[14px] inline-flex items-center"
-                >
-                  Back to Workplace
-                </Link>
-              </div>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="mt-5 pb-12">
-              <h1 className="text-[20px] leading-[22px] font-semibold text-[#222325] mb-8">
-                Schedule Meeting
-              </h1>
+      <form onSubmit={handleSubmit} className="mt-5 pb-12">
+        <h1 className="text-[20px] leading-[22px] font-semibold text-[#222325] mb-8">
+          {editMeetingNumber ? "Edit Meeting" : "Schedule Meeting"}
+        </h1>
 
               <div className="space-y-6">
                 {/* 1. Topic */}
@@ -1301,7 +850,7 @@ export default function ScheduleMeetingPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => router.push("/workspace")}
+                    onClick={() => router.push("/meetings")}
                     className="h-[32px] min-w-[73px] px-[14px] rounded-[12px] bg-[#F1F4F6] hover:bg-[#E4E9EF] text-[#0D6BDE] text-[14px] font-normal inline-flex items-center justify-center transition-colors"
                   >
                     Cancel
@@ -1309,67 +858,21 @@ export default function ScheduleMeetingPage() {
                 </div>
               </div>
             </form>
-          )}
-        </main>
-      </div>
+    </ZoomPortalLayout>
+  );
+}
 
-      {/* Dark Slate-Navy Zoom Portal Footer (#39394D) matching live Zoom */}
-      <footer className="bg-[#39394D] text-[#E4E6EE] px-6 sm:px-14 pt-12 pb-8 text-[12px]">
-        <div className="max-w-[1320px] mx-auto grid grid-cols-2 md:grid-cols-5 gap-8">
-          {FOOTER_COLUMNS.map((col) => (
-            <div key={col.title}>
-              <h3 className="text-[13px] font-semibold text-white mb-3">
-                {col.title}
-              </h3>
-              <ul className="space-y-1.5 text-[#D1D4DF]">
-                {col.links.map((label) => (
-                  <li key={label}>
-                    <Link href="/#cta" className="hover:text-white hover:underline">
-                      {label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-
-          <div className="space-y-4">
-            <div>
-              <h3 className="text-[13px] font-semibold text-white mb-2">
-                Language
-              </h3>
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[4px] border border-white/25 text-white text-[12px]">
-                English ▾
-              </div>
-            </div>
-            <div>
-              <h3 className="text-[13px] font-semibold text-white mb-2">
-                Currency
-              </h3>
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[4px] border border-white/25 text-white text-[12px]">
-                Indian Rupee ₹ ▾
-              </div>
-            </div>
-          </div>
+export default function ScheduleMeetingPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center text-[14px] text-[#5E6670]">
+          Loading Schedule Meeting...
         </div>
-
-        <div className="max-w-[1320px] mx-auto mt-10 pt-5 border-t border-white/10 text-center text-[11.5px] text-[#C8CBD6]">
-          Copyright ©2026 Zoom Communications, Inc. All rights reserved. Terms |
-          Privacy | Trust Center | Acceptable Use Guidelines | Legal &amp;
-          Compliance | Your Privacy Choices | Cookie Preferences
-        </div>
-      </footer>
-
-      {/* Floating Support Chat Bubble */}
-      <button
-        type="button"
-        aria-label="Open Zoom support chat"
-        onClick={() => router.push("/workspace")}
-        className="fixed bottom-6 right-6 z-30 w-[52px] h-[52px] rounded-full bg-[#3A8BFF] hover:bg-[#0B5CFF] text-white shadow-[0_8px_24px_rgba(11,92,255,0.35)] flex items-center justify-center transition-colors"
-      >
-        <MessageCircle className="w-6 h-6 fill-white text-[#3A8BFF]" />
-      </button>
-    </div>
+      }
+    >
+      <ScheduleMeetingContent />
+    </Suspense>
   );
 }
 
