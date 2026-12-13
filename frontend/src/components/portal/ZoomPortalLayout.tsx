@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronDown, ChevronRight, ExternalLink, Search, Star } from "lucide-react";
+import { ChevronDown, ChevronRight, ExternalLink, Menu, Search, Star, X } from "lucide-react";
 import { ProfilePopover } from "@/components/ui/ProfilePopover";
 import { ZoomLogo } from "@/components/ui/ZoomLogo";
 import { ZoomVirtualAgent } from "@/components/ui/ZoomVirtualAgent";
@@ -113,6 +113,7 @@ export function ZoomPortalLayout({
   const [openMenu, setOpenMenu] = useState<"host" | "webapp" | "profile" | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [expandedGroup, setExpandedGroup] = useState<Record<string, boolean>>({});
   const headerRef = useRef<HTMLElement>(null);
 
@@ -224,13 +225,22 @@ export function ZoomPortalLayout({
       {/* Main White Portal Header (64px) matching zoom.us portal */}
       <header
         ref={headerRef}
-        className="h-[64px] px-5 sm:px-6 bg-white border-b border-[#ECEEF2] flex items-center justify-between gap-4 sticky top-0 z-40"
+        className="h-[64px] px-4 sm:px-6 bg-white border-b border-[#ECEEF2] flex items-center justify-between gap-2 sm:gap-4 sticky top-0 z-40"
       >
-        <div className="flex items-center gap-8 min-w-0">
+        <div className="flex items-center gap-2.5 sm:gap-8 min-w-0">
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg text-[#4E5566] hover:bg-[#F1F4F6] shrink-0"
+            aria-label="Open portal navigation"
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+
           <Link href="/" aria-label="Zoom Home" className="shrink-0">
             <ZoomLogo tone="blue" />
           </Link>
-          <nav className="hidden lg:flex items-center gap-7 text-[14px] font-normal text-[#4E5566] leading-[64px]">
+          <nav className="hidden xl:flex items-center gap-7 text-[14px] font-normal text-[#4E5566]">
             <Link href="/#platform" className="hover:text-[#0B5CFF] transition-colors">
               Products
             </Link>
@@ -246,10 +256,10 @@ export function ZoomPortalLayout({
           </nav>
         </div>
 
-        <nav className="flex items-center gap-5 sm:gap-6 text-[14px] font-normal text-[#4E5566] leading-[64px] shrink-0">
+        <nav className="flex items-center gap-3.5 sm:gap-6 text-[13.5px] sm:text-[14px] font-normal text-[#4E5566] shrink-0">
           <Link
             href="/meeting/schedule"
-            className="hidden sm:inline-block hover:text-[#0B5CFF] transition-colors"
+            className="hidden md:inline-block hover:text-[#0B5CFF] transition-colors"
           >
             Schedule
           </Link>
@@ -261,7 +271,7 @@ export function ZoomPortalLayout({
             <button
               type="button"
               onClick={() => setOpenMenu((m) => (m === "host" ? null : "host"))}
-              className="inline-flex items-center gap-1 hover:text-[#0B5CFF] transition-colors"
+              className="inline-flex items-center gap-1 hover:text-[#0B5CFF] transition-colors py-1"
             >
               <span>Host</span>
               <ChevronDown className="w-3.5 h-3.5" />
@@ -293,11 +303,11 @@ export function ZoomPortalLayout({
             )}
           </div>
 
-          <div className="relative">
+          <div className="relative hidden sm:block">
             <button
               type="button"
               onClick={() => setOpenMenu((m) => (m === "webapp" ? null : "webapp"))}
-              className="inline-flex items-center gap-1 hover:text-[#0B5CFF] transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1 hover:text-[#0B5CFF] transition-colors whitespace-nowrap py-1"
             >
               <span>Web App</span>
               <ChevronDown className="w-3.5 h-3.5" />
@@ -346,6 +356,47 @@ export function ZoomPortalLayout({
           </div>
         </nav>
       </header>
+
+      {/* Mobile/Tablet Portal Drawer (< lg) */}
+      {mobileMenuOpen && (
+        <div className="lg:hidden bg-[#F7F7FA] border-b border-[#E5E8EE] px-4 py-3 space-y-1.5 z-30 animate-dropdown-fade">
+          <Link
+            href="/workspace"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block px-3 py-2 rounded-[10px] text-[14px] text-[#232333] hover:bg-[#ECEFF5]"
+          >
+            Home
+          </Link>
+          <Link
+            href="/meetings"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block px-3 py-2 rounded-[10px] text-[14px] font-medium text-[#0D6BDE] bg-[#F2F8FF]"
+          >
+            My Meetings
+          </Link>
+          <Link
+            href="/meeting/schedule"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block px-3 py-2 rounded-[10px] text-[14px] text-[#232333] hover:bg-[#ECEFF5]"
+          >
+            Schedule a Meeting
+          </Link>
+          <Link
+            href="/workspace"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block px-3 py-2 rounded-[10px] text-[14px] text-[#232333] hover:bg-[#ECEFF5]"
+          >
+            Open Workplace
+          </Link>
+          <Link
+            href="/join"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block px-3 py-2 rounded-[10px] text-[14px] text-[#232333] hover:bg-[#ECEFF5]"
+          >
+            Join a Meeting
+          </Link>
+        </div>
+      )}
 
       {/* Main Layout: 300px Left Sidebar + Content Body */}
       <div className="flex-1 flex min-w-0">

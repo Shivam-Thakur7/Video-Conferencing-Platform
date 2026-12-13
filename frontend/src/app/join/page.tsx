@@ -153,16 +153,16 @@ export default function StandaloneJoinPage() {
       {/* Signed-in zoom.us/join header matching screenshot */}
       <header
         ref={headerRef}
-        className="h-[64px] px-5 sm:px-8 border-b border-[#ECEEF2] bg-white flex items-center justify-between shrink-0"
+        className="h-[64px] px-4 sm:px-8 border-b border-[#ECEEF2] bg-white flex items-center justify-between gap-2 shrink-0"
       >
         <Link href="/" aria-label="Zoom Home" className="shrink-0">
           <ZoomLogo tone="blue" />
         </Link>
 
-        <nav className="flex items-center gap-5 sm:gap-7 text-[14px] font-normal text-[#4E5566]">
+        <nav className="flex items-center gap-3.5 sm:gap-7 text-[13.5px] sm:text-[14px] font-normal text-[#4E5566]">
           <Link
             href="/#cta"
-            className="hidden sm:inline-block hover:text-[#0B5CFF] transition-colors"
+            className="hidden md:inline-block hover:text-[#0B5CFF] transition-colors"
           >
             Support
           </Link>
@@ -223,7 +223,7 @@ export default function StandaloneJoinPage() {
           </div>
 
           {/* Web App dropdown */}
-          <div className="relative">
+          <div className="relative hidden sm:block">
             <button
               type="button"
               onClick={() =>

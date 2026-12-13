@@ -94,7 +94,7 @@ export function MeetingControlsBar({
       className="h-[58px] bg-black px-3 sm:px-5 flex items-center justify-between gap-2 shrink-0 z-30 relative"
     >
       {/* Left: Unmute ^ and Video ^ (matches Image 3: red slash icon ONLY, white label) */}
-      <div className="flex items-center gap-1.5 sm:gap-2">
+      <div className="flex items-center gap-1 sm:gap-2">
         <div className="relative flex items-center">
           <ControlBtn
             onClick={() => {
@@ -117,7 +117,7 @@ export function MeetingControlsBar({
             onClick={() =>
               setOpenPopover((p) => (p === "audio" ? null : "audio"))
             }
-            className="h-10 px-1 -ml-1 rounded-[6px] text-zinc-400 hover:text-white hover:bg-white/10 flex items-center"
+            className="hidden sm:flex h-10 px-1 -ml-1 rounded-[6px] text-zinc-400 hover:text-white hover:bg-white/10 items-center"
           >
             <ChevronUp className="w-3 h-3" />
           </button>
@@ -175,7 +175,7 @@ export function MeetingControlsBar({
             onClick={() =>
               setOpenPopover((p) => (p === "video" ? null : "video"))
             }
-            className="h-10 px-1 -ml-1 rounded-[6px] text-zinc-400 hover:text-white hover:bg-white/10 flex items-center"
+            className="hidden sm:flex h-10 px-1 -ml-1 rounded-[6px] text-zinc-400 hover:text-white hover:bg-white/10 items-center"
           >
             <ChevronUp className="w-3 h-3" />
           </button>
@@ -240,7 +240,7 @@ export function MeetingControlsBar({
         />
 
         {/* React Popover matching Image 6 */}
-        <div className="relative">
+        <div className="relative hidden sm:block">
           <ControlBtn
             onClick={() => setOpenPopover((p) => (p === "react" ? null : "react"))}
             active={openPopover === "react" || isHandRaised}
@@ -358,7 +358,7 @@ export function MeetingControlsBar({
           )}
         </div>
 
-        <div className="relative flex items-center">
+        <div className="relative hidden md:flex items-center">
           <ControlBtn
             onClick={() => {
               setOpenPopover(null);
@@ -405,16 +405,18 @@ export function MeetingControlsBar({
         </div>
 
         {isHost && (
-          <ControlBtn
-            onClick={() => {
-              setOpenPopover(null);
-              onToggleDrawer("host_tools");
-            }}
-            active={activeDrawer === "host_tools"}
-            icon={<Shield className="w-[18px] h-[18px]" />}
-            label="Host tools"
-            hideLabelMobile
-          />
+          <div className="hidden md:flex">
+            <ControlBtn
+              onClick={() => {
+                setOpenPopover(null);
+                onToggleDrawer("host_tools");
+              }}
+              active={activeDrawer === "host_tools"}
+              icon={<Shield className="w-[18px] h-[18px]" />}
+              label="Host tools"
+              hideLabelMobile
+            />
+          </div>
         )}
 
         {/* More (...) Popover matching Image 5 (circle icon + Breakout Rooms, Whiteboards, Settings, Stop Incoming Video, Reset) */}
@@ -433,6 +435,41 @@ export function MeetingControlsBar({
           {openPopover === "more" && (
             <div className="absolute bottom-14 right-0 w-[264px] bg-[#1E1F22] border border-white/10 rounded-[12px] shadow-2xl p-3 text-white z-50 animate-dropdown-fade">
               <div className="grid grid-cols-3 gap-1.5 pb-3 border-b border-white/10 text-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onToggleScreenShare();
+                    setOpenPopover(null);
+                  }}
+                  className="md:hidden flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white/10 text-[11px] text-zinc-200"
+                >
+                  <MonitorUp className="w-4 h-4" />
+                  <span>{isScreenSharing ? "Stop Share" : "Share"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onToggleHand();
+                    setOpenPopover(null);
+                  }}
+                  className="sm:hidden flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white/10 text-[11px] text-zinc-200"
+                >
+                  <Hand className="w-4 h-4 text-amber-400" />
+                  <span>{isHandRaised ? "Lower Hand" : "Raise Hand"}</span>
+                </button>
+                {isHost && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onToggleDrawer("host_tools");
+                      setOpenPopover(null);
+                    }}
+                    className="md:hidden flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white/10 text-[11px] text-zinc-200"
+                  >
+                    <Shield className="w-4 h-4" />
+                    <span>Host tools</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {
@@ -538,7 +575,7 @@ function ControlBtn({
     <button
       type="button"
       onClick={onClick}
-      className={`relative flex flex-col items-center justify-center px-2 sm:px-2.5 py-1 rounded-[8px] transition-colors min-w-[46px] ${
+      className={`relative flex flex-col items-center justify-center px-1.5 sm:px-2.5 py-1 rounded-[8px] transition-colors min-w-[40px] sm:min-w-[46px] ${
         active
           ? "bg-[#2C2D32] text-white"
           : "text-zinc-200 hover:bg-white/10 hover:text-white"

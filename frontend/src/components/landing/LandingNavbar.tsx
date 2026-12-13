@@ -133,13 +133,22 @@ export function LandingNavbar({
       }`}
     >
       <div className="max-w-[1440px] mx-auto h-full px-4 sm:px-8 flex items-center justify-between gap-3">
-        {/* Left: Zoom Logo + Click-Only Nav Items */}
-        <div className="flex items-center gap-4">
-          <Link href="/" className="shrink-0 flex items-center mr-2" aria-label="Zoom Home">
+        {/* Left: Hamburger (tablet/laptop matching zoom.com) + Zoom Logo + Desktop Nav Items */}
+        <div className="flex items-center gap-3 xl:gap-4 min-w-0">
+          <button
+            type="button"
+            onClick={() => setMobileOpen((v) => !v)}
+            className={`hidden md:inline-flex xl:hidden items-center justify-center w-9 h-9 rounded-lg ${textColor} ${hoverBg}`}
+            aria-label="Toggle navigation menu"
+          >
+            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+
+          <Link href="/" className="shrink-0 flex items-center mr-1 xl:mr-2" aria-label="Zoom Home">
             <ZoomLogo tone={scrolled ? "blue" : "light"} />
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-0.5" aria-label="Primary">
+          <nav className="hidden xl:flex items-center gap-0.5" aria-label="Primary">
             <button
               type="button"
               onClick={() => toggleMenu("products")}
@@ -209,7 +218,7 @@ export function LandingNavbar({
             onClick={() => toggleMenu("search")}
             aria-expanded={openMenu === "search"}
             aria-label="Open search"
-            className={`hidden lg:inline-flex items-center justify-center w-10 h-10 rounded-[10px] transition-colors ${textColor} ${
+            className={`hidden xl:inline-flex items-center justify-center w-10 h-10 rounded-[10px] transition-colors ${textColor} ${
               openMenu === "search" ? activeNavBg : hoverBg
             }`}
           >
@@ -217,7 +226,7 @@ export function LandingNavbar({
           </button>
 
           {/* Language Globe */}
-          <div className="relative hidden lg:block">
+          <div className="relative hidden xl:block">
             <button
               type="button"
               onClick={() => toggleMenu("language")}
@@ -306,7 +315,7 @@ export function LandingNavbar({
           <Link
             href="/signin"
             onClick={() => setOpenMenu(null)}
-            className={`hidden xl:inline-flex items-center px-3 py-2 rounded-[10px] text-[14px] font-medium whitespace-nowrap transition-colors ${textColor} ${hoverBg}`}
+            className={`hidden md:inline-flex items-center px-3 py-2 rounded-[10px] text-[14px] font-medium whitespace-nowrap transition-colors ${textColor} ${hoverBg}`}
           >
             Sign In
           </Link>
@@ -327,7 +336,7 @@ export function LandingNavbar({
               setContactSubmitted(false);
               setContactSalesOpen(true);
             }}
-            className="hidden lg:inline-flex items-center justify-center h-[42px] px-4 rounded-[12px] bg-[#E6F0FF] hover:bg-white border border-[#D8E5FA] text-[#00053D] text-[14px] font-semibold leading-none whitespace-nowrap transition-all duration-200"
+            className="hidden xl:inline-flex items-center justify-center h-[42px] px-4 rounded-[12px] bg-[#E6F0FF] hover:bg-white border border-[#D8E5FA] text-[#00053D] text-[14px] font-semibold leading-none whitespace-nowrap transition-all duration-200"
           >
             Contact Sales
           </button>
@@ -336,13 +345,13 @@ export function LandingNavbar({
           <Link
             href="/workspace"
             onClick={() => setOpenMenu(null)}
-            className="hidden lg:inline-flex items-center justify-center h-[42px] px-4 rounded-[12px] bg-[#0B5CFF] hover:bg-[#0047D6] text-white text-[14px] font-semibold leading-none whitespace-nowrap transition-all duration-200"
+            className="hidden md:inline-flex items-center justify-center h-[40px] xl:h-[42px] px-3.5 xl:px-4 rounded-[12px] bg-[#0B5CFF] hover:bg-[#0047D6] text-white text-[13.5px] xl:text-[14px] font-semibold leading-none whitespace-nowrap transition-all duration-200"
           >
             Open Workplace
           </Link>
 
           {/* 9-Dot App Launcher Grid (matches Image 6) */}
-          <div className="relative hidden lg:block">
+          <div className="relative hidden md:block">
             <button
               type="button"
               onClick={() => toggleMenu("apps")}
@@ -443,8 +452,8 @@ export function LandingNavbar({
             )}
           </div>
 
-          {/* ST Profile Avatar (matches Image 7) */}
-          <div className="relative hidden lg:block">
+          {/* ST Profile Avatar */}
+          <div className="relative hidden md:block">
             <button
               type="button"
               onClick={() => toggleMenu("profile")}
@@ -529,11 +538,11 @@ export function LandingNavbar({
             )}
           </div>
 
-          {/* Mobile Hamburger (matches real_mobile_top.png: Meet v + Hamburger) */}
+          {/* Mobile Hamburger (matches real_mobile_top.png: Meet v + Hamburger on < md) */}
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            className={`lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg ${textColor} ${hoverBg}`}
+            className={`md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg ${textColor} ${hoverBg}`}
             aria-label="Toggle menu"
           >
             {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -543,7 +552,7 @@ export function LandingNavbar({
 
       {/* Click-Only Search Bar Dropdown (matches Image 5) */}
       {openMenu === "search" && (
-        <div className="hidden lg:block fixed left-0 right-0 top-[76px] px-8 z-50 pointer-events-none">
+        <div className="hidden xl:block fixed left-0 right-0 top-[76px] px-8 z-50 pointer-events-none">
           <div className="max-w-[1360px] mx-auto bg-white text-[#222325] rounded-[16px] shadow-[0_24px_64px_rgba(0,5,61,0.22)] border border-[#E5E8EE] p-5 pointer-events-auto animate-dropdown-fade">
             <form onSubmit={handleSearchSubmit} className="flex items-center gap-3">
               <div className="flex-1 flex items-center h-11 px-4 rounded-xl border border-[#CBD5E1] focus-within:border-[#0B5CFF]">
@@ -749,9 +758,9 @@ export function LandingNavbar({
         </div>
       )}
 
-      {/* Mobile Navigation Drawer */}
+      {/* Mobile & Tablet/Laptop Navigation Drawer (< xl) */}
       {mobileOpen && (
-        <div className="lg:hidden bg-white text-[#00053D] border-b border-[#E2E6EC] px-4 py-4 space-y-3 shadow-xl animate-dropdown-fade">
+        <div className="xl:hidden bg-white text-[#00053D] border-b border-[#E2E6EC] px-4 py-4 space-y-3 shadow-xl animate-dropdown-fade">
           <div className="space-y-1 text-[15px] font-semibold">
             <a
               href="#my-notes"

@@ -468,13 +468,13 @@ function SignInContent() {
       className="min-h-screen bg-white flex flex-col text-[#232333]"
     >
       {/* Top White Header matching live zoom.us/signin */}
-      <header className="h-[64px] px-6 sm:px-10 bg-white border-b border-[#ECEEF2] flex items-center justify-between shrink-0">
-        <Link href="/" aria-label="Zoom Home">
+      <header className="h-[64px] px-4 sm:px-10 bg-white border-b border-[#ECEEF2] flex items-center justify-between gap-3 shrink-0">
+        <Link href="/" aria-label="Zoom Home" className="shrink-0">
           <ZoomLogo tone="blue" />
         </Link>
-        <div className="flex items-center gap-5 sm:gap-7 text-[13.5px]">
+        <div className="flex items-center gap-4 sm:gap-7 text-[13.5px] whitespace-nowrap">
           <span className="text-[#232333]">
-            New to Zoom?{" "}
+            <span className="hidden sm:inline">New to Zoom? </span>
             <button
               type="button"
               onClick={() => switchMode("signup")}

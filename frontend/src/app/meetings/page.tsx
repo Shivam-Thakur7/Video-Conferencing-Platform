@@ -123,12 +123,12 @@ function MeetingsListContent() {
         </div>
 
         {/* Portal Tabs matching zoom.us/meeting */}
-        <div className="border-b border-[#ECEEF2] flex items-center gap-6 text-[14px]">
+        <div className="border-b border-[#ECEEF2] flex items-center gap-3 sm:gap-6 text-[12.5px] sm:text-[14px] overflow-x-auto whitespace-nowrap">
           {[
             { id: "upcoming", label: `Upcoming (${upcomingRows.length})` },
             { id: "previous", label: `Previous (${previousRows.length})` },
             { id: "pmi", label: "Personal Room" },
-            { id: "templates", label: "Meeting Templates" },
+            { id: "templates", label: "Meeting Templates", mobileLabel: "Templates" },
           ].map((item) => {
             const active = tab === item.id;
             return (
@@ -142,7 +142,14 @@ function MeetingsListContent() {
                     : "border-transparent text-[#5E6670] hover:text-[#232333]"
                 }`}
               >
-                {item.label}
+                {item.mobileLabel ? (
+                  <>
+                    <span className="sm:hidden">{item.mobileLabel}</span>
+                    <span className="hidden sm:inline">{item.label}</span>
+                  </>
+                ) : (
+                  item.label
+                )}
               </button>
             );
           })}

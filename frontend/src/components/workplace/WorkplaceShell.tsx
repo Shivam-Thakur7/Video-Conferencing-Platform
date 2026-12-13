@@ -142,7 +142,7 @@ export function WorkplaceShell({
             </span>
           </Link>
 
-          <div className="hidden md:flex items-center gap-4 text-[13px] font-medium text-[#474D57]">
+          <div className="hidden lg:flex items-center gap-4 text-[13px] font-medium text-[#474D57]">
             <div className="relative">
               <button
                 type="button"
@@ -390,6 +390,45 @@ export function WorkplaceShell({
           {children}
         </div>
       </div>
+
+      {/* Mobile Bottom Navigation Bar (< sm, outside live meeting) */}
+      {!inMeeting && (
+        <nav
+          aria-label="Mobile Workplace Navigation"
+          className="sm:hidden h-[56px] px-2 bg-[#F7F7FA] border-t border-[#E5E8EE] grid grid-cols-5 items-center shrink-0 z-30"
+        >
+          {RAIL_ITEMS.slice(0, 4).map((item) => {
+            const active = activeRail === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  if (onSelectRail) {
+                    onSelectRail(item.id);
+                  } else {
+                    window.location.href = "/workspace";
+                  }
+                }}
+                className={`flex flex-col items-center justify-center gap-0.5 py-1 rounded-lg text-[10.5px] ${
+                  active ? "text-[#0B5CFF] font-semibold" : "text-[#555B62]"
+                }`}
+              >
+                {item.icon}
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={onOpenSettings}
+            className="flex flex-col items-center justify-center gap-0.5 py-1 rounded-lg text-[10.5px] text-[#555B62]"
+          >
+            <Settings className="w-[18px] h-[18px]" />
+            <span>Settings</span>
+          </button>
+        </nav>
+      )}
     </div>
   );
 }
