@@ -187,8 +187,10 @@ def get_meeting_or_404(db: Session, identifier: str) -> Meeting:
     return meeting
 
 
-def create_meeting(db: Session, payload: MeetingCreate) -> MeetingResponse:
-    host = get_default_user(db)
+def create_meeting(
+    db: Session, payload: MeetingCreate, host_user: User | None = None
+) -> MeetingResponse:
+    host = host_user or get_default_user(db)
     now = datetime.now(timezone.utc)
     is_instant = payload.meeting_type == 1
 

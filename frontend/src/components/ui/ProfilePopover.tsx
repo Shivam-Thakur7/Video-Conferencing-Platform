@@ -10,6 +10,7 @@ import {
   Settings,
   User as UserIcon,
 } from "lucide-react";
+import { setAuthToken } from "@/lib/api";
 import type { User } from "@/types/zoom";
 
 interface ProfilePopoverProps {
@@ -121,15 +122,18 @@ export function ProfilePopover({ user, onClose }: ProfilePopoverProps) {
       {/* Account Actions */}
       <div className="py-2 px-2">
         <Link
-          href="/workspace"
+          href="/signin?mode=signup"
           onClick={onClose}
           className="block px-2.5 py-2 rounded-[8px] text-[14px] hover:bg-[#F4F6FA] transition-colors"
         >
           Add account
         </Link>
         <Link
-          href="/"
-          onClick={onClose}
+          href="/signin"
+          onClick={() => {
+            setAuthToken(null);
+            onClose?.();
+          }}
           className="block px-2.5 py-2 rounded-[8px] text-[14px] hover:bg-[#F4F6FA] transition-colors"
         >
           Sign out

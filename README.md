@@ -30,8 +30,11 @@ A full-stack video conferencing web application modeled after **Zoom Workplace**
    - Persists in SQLite (`meetings` + `meeting_occurrences`) and immediately updates **Upcoming Meetings** with a formatted invitation preview.
 6. **Live WebRTC + WebSocket Meeting Room (`/meeting/[id]`)**
    - Real local webcam/microphone (`getUserMedia`) and screen sharing (`getDisplayMedia`) with graceful fallback when devices have no camera/mic.
-   - Multi-tab / multi-browser peer-to-peer WebRTC media streaming, **Gallery** & **Speaker** view switcher, floating animated emoji reactions, raise hand, and persisted **Meeting Chat**.
-   - **Host Controls:** Mute individual participants, **Mute All**, **Remove Participant**, and **End Meeting for All** vs **Leave Meeting**.
+   - Multi-tab / multi-browser peer-to-peer WebRTC media streaming, **Gallery** & **Speaker** view switcher, floating animated emoji reactions, raise hand, meeting info card, notes popover, quality feedback modal, and persisted **Meeting Chat**.
+   - **Host Admin Controls:** Mute individual participants, **Mute All**, **Remove Participant**, real-time **Host tools** drawer (`Waiting room`, `Lock meeting` returning HTTP 403 to new joiners, `Unmute self`, `Start video`, `Chat`, `Rename self`, `Turn all off`), and **End Meeting for All** vs **Leave Meeting**.
+7. **Optional User Authentication (`/signin`)**
+   - Full `Sign Up` & `Sign In` backed by PBKDF2-SHA256 password hashing and 7-day signed bearer tokens (`/api/auth/signup`, `/api/auth/login`, `/api/auth/me`), assigning each new account its own unique Personal Meeting ID (PMI).
+   - Preserves zero-friction **Default User** mode (`Shivam Thakur`, `shivam.thakur@zoomworkplace.dev` / `Zoom@2026`): any unauthenticated visitor can evaluate `/workspace`, scheduling, joining, and live rooms immediately without hitting a login wall.
 
 ---
 
@@ -49,7 +52,7 @@ erDiagram
     meeting_participants ||--o{ meeting_messages : sends
 ```
 
-- **`users`**: `id`, `email`, `first_name`, `last_name`, `display_name`, `avatar_initials`, `avatar_color`, `pmi` (Personal Meeting ID), `account_type`, `timezone`, `created_at`
+- **`users`**: `id`, `email`, `password_hash`, `first_name`, `last_name`, `display_name`, `avatar_initials`, `avatar_color`, `pmi` (Personal Meeting ID), `account_type`, `timezone`, `created_at`
 - **`meetings`**: `id`, `meeting_number` (unique 10–11 digit ID), `host_id` (FK), `topic`, `agenda`, `meeting_type` (`1`=Instant, `2`=Scheduled, `3`=Recurring), `status` (`scheduled` | `live` | `ended`), `start_time`, `duration_minutes`, `timezone`, `passcode`, `invite_path`, `settings_json`, `started_at`, `ended_at`
 - **`meeting_occurrences`**: `id`, `meeting_id` (FK, cascade), `occurrence_start_time`, `occurrence_end_time`, `status`
 - **`meeting_participants`**: `id`, `meeting_id` (FK, cascade), `user_id` (FK, nullable for guests), `display_name`, `role` (`host` | `participant`), `is_muted`, `is_video_on`, `is_hand_raised`, `is_screen_sharing`, `status` (`joined` | `left` | `removed`), `joined_at`, `left_at`, `duration_seconds`
@@ -62,15 +65,17 @@ erDiagram
 ```text
 ├── backend/
 │   ├── app/
-│   │   ├── routers/          # REST (users, meetings) & WebSocket (/ws/meetings/{id})
+│   │   ├── routers/          # REST (auth, users, meetings) & WebSocket (/ws/meetings/{id})
 │   │   ├── services/         # Business logic, ID normalization/generation, serialization
 │   │   ├── ws/               # RoomConnectionManager & WebRTC signaling relay
+│   │   ├── auth.py           # PBKDF2 password hashing & HMAC bearer token helpers
 │   │   ├── config.py         # Environment & CORS configuration
-│   │   ├── database.py       # SQLite engine + FK pragma + session management
+│   │   ├── database.py       # SQLite engine + FK pragma + schema migrations
 │   │   ├── models.py         # SQLAlchemy ORM models
 │   │   ├── schemas.py        # Pydantic v2 schemas
 │   │   └── seed.py           # Idempotent sample user, upcoming & recent meetings seeder
-│   ├── tests/test_api.py     # Pytest REST + WebSocket integration tests
+│   ├── tests/test_api.py     # Pytest REST, auth & WebSocket integration tests
+│   ├── .python-version       # Python 3.12.8 pin for Render binary wheels
 │   ├── main.py               # FastAPI entrypoint
 │   ├── Procfile              # Railway / Render process file
 │   ├── render.yaml           # Render Web Service blueprint
@@ -78,13 +83,13 @@ erDiagram
 ├── frontend/
 │   ├── public/zoom-assets/   # Cached Zoom marketing & UI media assets
 │   ├── src/
-│   │   ├── app/              # Next.js App Router pages (/, /workspace, /join, /meeting/[id])
+│   │   ├── app/              # Next.js App Router pages (/, /workspace, /join, /meeting/schedule, /meeting/[id], /signin)
 │   │   ├── components/
-│   │   │   ├── dashboard/    # ActionTileGrid, ClockOverviewCard, MeetingCard, Modals
+│   │   │   ├── dashboard/    # Modals (Join, Schedule, QualityFeedback, Settings) & MeetingCard
 │   │   │   ├── landing/      # zoom.com LandingNavbar, HeroCarousel, MyNotes, Platform, Footer
 │   │   │   ├── meeting/      # PreJoinLobby, MeetingTopBar, ParticipantTile, Controls, Drawers
-│   │   │   ├── workplace/    # WorkplaceShell (52px top bar + 64px left icon rail)
-│   │   │   └── ui/           # ZoomLogo, Modal, Avatar, Toast
+│   │   │   ├── workplace/    # WorkplaceShell, Home, Chat, Meetings, Contacts & Resources views
+│   │   │   └── ui/           # ZoomLogo, Modal, Avatar, Toast, ProfilePopover
 │   │   ├── config/           # Data-driven arrays (zoomData.ts, zoomLandingData.ts)
 │   │   ├── hooks/            # useMeetingRoom.ts (WebRTC + WebSocket state machine)
 │   │   ├── lib/api.ts        # Typed API client & invite/URL parsers
@@ -154,6 +159,6 @@ Because SQLite stores state on disk, deploy the **FastAPI + SQLite backend** on 
 
 ## Assumptions Made
 
-- **Default Authenticated User:** Per project specifications, no login screen blocks the dashboard; a default Pro user (`Shivam Thakur`, initials `ST`, PMI `842-519-3041`) is seeded and assumed signed in (editable via **Profile & Device Settings**).
+- **Default Authenticated User + Optional Login/Signup:** Per project specifications, no login screen blocks the dashboard; a default user (`Shivam Thakur`, initials `ST`, PMI `842 519 3041`) is seeded and assumed signed in. Users can also open `/signin` to sign up for a new account, sign in (or use demo credentials `shivam.thakur@zoomworkplace.dev` / `Zoom@2026`), or switch accounts cleanly.
 - **WebRTC Topology:** Uses a peer-to-peer `RTCPeerConnection` mesh relayed via FastAPI WebSockets with public Google STUN (`stun:stun.l.google.com:19302`), ideal for small-to-medium meetings without requiring an external SFU server.
 - **No-Hardware Environments:** If a browser lacks camera/microphone permissions or hardware, the meeting room degrades gracefully to avatar tiles while keeping chat, reactions, screen share, and host controls fully functional.

@@ -217,3 +217,50 @@ def test_host_controls_lock_and_permissions(client: TestClient):
 
             # End meeting clears lock cleanly
             client.post(f"/api/meetings/{num}/end")
+
+
+def test_auth_signup_login_and_authenticated_meeting(client: TestClient):
+    # Sign up a new user
+    signup_res = client.post(
+        "/api/auth/signup",
+        json={
+            "email": "ananya@zoomworkplace.dev",
+            "password": "Password123!",
+            "first_name": "Ananya",
+            "last_name": "Verma",
+        },
+    )
+    assert signup_res.status_code == 201
+    auth_data = signup_res.json()
+    assert auth_data["user"]["display_name"] == "Ananya Verma"
+    token = auth_data["access_token"]
+
+    # Login with newly registered account
+    login_res = client.post(
+        "/api/auth/login",
+        json={"email": "ananya@zoomworkplace.dev", "password": "Password123!"},
+    )
+    assert login_res.status_code == 200
+    assert login_res.json()["user"]["email"] == "ananya@zoomworkplace.dev"
+
+    # Authenticated meeting creation attributes host cleanly
+    headers = {"Authorization": f"Bearer {token}"}
+    me_res = client.get("/api/users/me", headers=headers)
+    assert me_res.status_code == 200
+    assert me_res.json()["display_name"] == "Ananya Verma"
+
+    created = client.post(
+        "/api/meetings",
+        headers=headers,
+        json={"topic": "Ananya Architecture Review", "meeting_type": 2, "duration_minutes": 30},
+    )
+    assert created.status_code == 201
+    assert created.json()["host_name"] == "Ananya Verma"
+
+    # End meeting moves it into recent_meetings in dashboard
+    num = created.json()["meeting_number"]
+    client.post(f"/api/meetings/{num}/start", headers=headers)
+    client.post(f"/api/meetings/{num}/end", headers=headers)
+    dash = client.get("/api/meetings/dashboard", headers=headers).json()
+    recent_nums = [m["meeting_number"] for m in dash["recent_meetings"]]
+    assert num in recent_nums

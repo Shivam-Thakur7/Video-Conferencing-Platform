@@ -9,12 +9,34 @@ import type {
 } from "@/types/zoom";
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
+const AUTH_TOKEN_KEY = "zoom_auth_token";
+
+export function getAuthToken(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(AUTH_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setAuthToken(token: string | null): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (token) window.localStorage.setItem(AUTH_TOKEN_KEY, token);
+    else window.localStorage.removeItem(AUTH_TOKEN_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = getAuthToken();
   const res = await fetch(`${API_BASE}${path}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(init?.headers || {}),
     },
     cache: "no-store",
@@ -174,4 +196,38 @@ export const api = {
       method: "PATCH",
       body: JSON.stringify(payload),
     }),
+
+  signup: async (payload: {
+    email: string;
+    password: string;
+    first_name: string;
+    last_name?: string;
+    timezone?: string;
+  }) => {
+    const res = await request<{ access_token: string; token_type: string; user: User }>(
+      "/api/auth/signup",
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    );
+    setAuthToken(res.access_token);
+    return res;
+  },
+
+  login: async (payload: { email: string; password: string }) => {
+    const res = await request<{ access_token: string; token_type: string; user: User }>(
+      "/api/auth/login",
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    );
+    setAuthToken(res.access_token);
+    return res;
+  },
+
+  logout: () => {
+    setAuthToken(null);
+  },
 };

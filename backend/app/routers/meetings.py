@@ -3,7 +3,9 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
+from app.auth import resolve_current_user
 from app.database import get_db
+from app.models import User
 from app.schemas import (
     DashboardSummaryResponse,
     JoinMeetingRequest,
@@ -23,8 +25,11 @@ router = APIRouter(prefix="/api/meetings", tags=["meetings"])
 
 
 @router.get("/dashboard", response_model=DashboardSummaryResponse)
-def get_dashboard(db: Session = Depends(get_db)):
-    user = meeting_service.serialize_user(meeting_service.get_default_user(db))
+def get_dashboard(
+    current_user: User = Depends(resolve_current_user),
+    db: Session = Depends(get_db),
+):
+    user = meeting_service.serialize_user(current_user)
     live = meeting_service.list_meetings(db, filter_status="live")
     upcoming = [
         m for m in meeting_service.list_meetings(db, filter_status="upcoming") if m.status == "scheduled"
@@ -48,8 +53,12 @@ def list_meetings(
 
 
 @router.post("", response_model=MeetingResponse, status_code=status.HTTP_201_CREATED)
-def create_meeting(payload: MeetingCreate, db: Session = Depends(get_db)):
-    return meeting_service.create_meeting(db, payload)
+def create_meeting(
+    payload: MeetingCreate,
+    current_user: User = Depends(resolve_current_user),
+    db: Session = Depends(get_db),
+):
+    return meeting_service.create_meeting(db, payload, host_user=current_user)
 
 
 @router.get("/validate", response_model=MeetingValidationResponse)

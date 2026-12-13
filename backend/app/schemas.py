@@ -34,6 +34,25 @@ class UserUpdate(BaseModel):
     timezone: str | None = Field(default=None, min_length=1, max_length=64)
 
 
+class AuthSignupRequest(BaseModel):
+    email: str = Field(..., min_length=3, max_length=255)
+    password: str = Field(..., min_length=6, max_length=128)
+    first_name: str = Field(..., min_length=1, max_length=100)
+    last_name: str = Field(default="", max_length=100)
+    timezone: str = Field(default="Asia/Kolkata", max_length=64)
+
+
+class AuthLoginRequest(BaseModel):
+    email: str = Field(..., min_length=3, max_length=255)
+    password: str = Field(..., min_length=1, max_length=128)
+
+
+class AuthResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserResponse
+
+
 class MeetingCreate(BaseModel):
     topic: str = Field(default="Zoom Meeting", min_length=1, max_length=255)
     agenda: str | None = Field(default=None, max_length=2000)

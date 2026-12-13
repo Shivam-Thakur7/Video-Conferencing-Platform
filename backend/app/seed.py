@@ -5,6 +5,7 @@ import json
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.auth import hash_password
 from app.config import DEFAULT_USER_ID
 from app.models import (
     Meeting,
@@ -22,6 +23,7 @@ def seed_database(db: Session) -> None:
         user = User(
             id=DEFAULT_USER_ID,
             email="shivam.thakur@zoomworkplace.dev",
+            password_hash=hash_password("Zoom@2026"),
             first_name="Shivam",
             last_name="Thakur",
             display_name="Shivam Thakur",
@@ -32,6 +34,9 @@ def seed_database(db: Session) -> None:
             timezone="Asia/Kolkata",
         )
         db.add(user)
+        db.flush()
+    elif not existing_user.password_hash:
+        existing_user.password_hash = hash_password("Zoom@2026")
         db.flush()
 
     existing_meetings = db.scalar(select(Meeting.id).limit(1))

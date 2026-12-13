@@ -3,7 +3,9 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
+from app.auth import resolve_current_user
 from app.database import get_db
+from app.models import User
 from app.schemas import UserResponse, UserUpdate
 from app.services import meeting_service
 
@@ -11,14 +13,16 @@ router = APIRouter(prefix="/api/users", tags=["users"])
 
 
 @router.get("/me", response_model=UserResponse)
-def get_current_user(db: Session = Depends(get_db)):
-    user = meeting_service.get_default_user(db)
+def get_current_user(user: User = Depends(resolve_current_user)):
     return meeting_service.serialize_user(user)
 
 
 @router.patch("/me", response_model=UserResponse)
-def update_current_user(payload: UserUpdate, db: Session = Depends(get_db)):
-    user = meeting_service.get_default_user(db)
+def update_current_user(
+    payload: UserUpdate,
+    user: User = Depends(resolve_current_user),
+    db: Session = Depends(get_db),
+):
     if payload.first_name is not None:
         user.first_name = payload.first_name.strip()
     if payload.last_name is not None:
