@@ -199,3 +199,18 @@
   animation: zoomTabSpin 2.2s linear infinite;
   pointer-events: none;
 }
+
+@keyframes zoomTabPanelFade {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.zoom-tab-panel-fade {
+  animation: zoomTabPanelFade 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}

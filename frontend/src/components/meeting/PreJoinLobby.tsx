@@ -52,10 +52,17 @@ export function PreJoinLobby({
   }, []);
 
   useEffect(() => {
-    streamRef.current?.getVideoTracks().forEach((t) => {
+    const stream = streamRef.current;
+    if (!stream) return;
+    stream.getVideoTracks().forEach((t) => {
       t.enabled = isVideoOn;
     });
-  }, [isVideoOn]);
+    const el = videoRef.current;
+    if (el) {
+      if (el.srcObject !== stream) el.srcObject = stream;
+      if (hasCamera && isVideoOn) el.play().catch(() => {});
+    }
+  }, [hasCamera, isVideoOn]);
 
   useEffect(() => {
     streamRef.current?.getAudioTracks().forEach((t) => {
@@ -91,15 +98,16 @@ export function PreJoinLobby({
       <div className="max-w-3xl w-full mx-auto bg-white rounded-2xl shadow-[0_24px_64px_rgba(0,5,61,0.14)] border border-[#E2E6EC] p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
         {/* Camera Preview */}
         <div className="md:col-span-7 relative aspect-video rounded-2xl bg-[#1A1B1E] overflow-hidden flex items-center justify-center">
-          {hasCamera && isVideoOn ? (
-            <video
-              ref={videoRef}
-              autoPlay
-              muted
-              playsInline
-              className="w-full h-full object-cover -scale-x-100"
-            />
-          ) : (
+          <video
+            ref={videoRef}
+            autoPlay
+            muted
+            playsInline
+            className={`w-full h-full object-cover -scale-x-100 ${
+              hasCamera && isVideoOn ? "block" : "hidden"
+            }`}
+          />
+          {!(hasCamera && isVideoOn) && (
             <div className="flex flex-col items-center gap-2 text-white">
               <Avatar name={displayName || "Guest"} size="xl" />
               <span className="text-[12px] text-zinc-400">

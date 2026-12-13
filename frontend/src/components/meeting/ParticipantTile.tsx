@@ -22,20 +22,23 @@ export function ParticipantTile({
 }: ParticipantTileProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  useEffect(() => {
-    const el = videoRef.current;
-    if (!el) return;
-    if (stream && el.srcObject !== stream) {
-      el.srcObject = stream;
-    }
-  }, [stream]);
-
   const hasLiveVideoTrack =
     Boolean(stream) &&
     stream!.getVideoTracks().some((t) => t.readyState === "live" && t.enabled);
 
   const showVideo =
     (participant.is_video_on || participant.is_screen_sharing) && hasLiveVideoTrack;
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el || !stream) return;
+    if (el.srcObject !== stream) {
+      el.srcObject = stream;
+    }
+    if (showVideo) {
+      el.play().catch(() => {});
+    }
+  }, [stream, showVideo]);
 
   const initial = getInitials(participant.display_name).slice(0, 1);
 
@@ -49,19 +52,21 @@ export function ParticipantTile({
           : "border-transparent"
       } ${compact ? "aspect-video" : "w-full h-full min-h-[190px]"}`}
     >
-      {showVideo ? (
-        <video
-          ref={videoRef}
-          autoPlay
-          playsInline
-          muted={isLocal}
-          className={`w-full h-full ${
-            participant.is_screen_sharing
-              ? "object-contain bg-black"
-              : `object-cover ${isLocal ? "-scale-x-100" : ""}`
-          }`}
-        />
-      ) : (
+      {/* Keep <video> mounted across video off/on toggles so srcObject never drops to a black frame */}
+      <video
+        ref={videoRef}
+        autoPlay
+        playsInline
+        muted={isLocal}
+        className={`w-full h-full ${
+          showVideo ? "block" : "hidden"
+        } ${
+          participant.is_screen_sharing
+            ? "object-contain bg-black"
+            : `object-cover ${isLocal ? "-scale-x-100" : ""}`
+        }`}
+      />
+      {!showVideo && (
         /* Square teal avatar box matching Zoom screenshot */
         <div
           className={`flex items-center justify-center rounded-[3px] bg-[#007B83] text-white font-normal select-none ${

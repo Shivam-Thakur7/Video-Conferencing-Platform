@@ -532,7 +532,7 @@ export function NewsBentoAndCtaSection({
               Get started today
             </a>
             <a
-              href="/signin?mode=signup"
+              href="/meetings"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center h-[46px] px-5 rounded-[10px] bg-[#F3F8FF] hover:bg-[#E6F0FF] border border-[#D1DEF2] text-[#00053D] text-[16px] font-semibold transition-all duration-300 ease-in"

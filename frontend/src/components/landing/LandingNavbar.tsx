@@ -57,6 +57,82 @@ const LANDING_MEET_ITEMS: Array<{ id: MeetActionId | "download"; label: string }
   { id: "download", label: "Download app" },
 ];
 
+/** Renders the solid Zoom-blue app glyph matching Zoom's 9-dot app switcher. */
+function LauncherAppIcon({ label }: { label: string }) {
+  switch (label) {
+    case "Meetings":
+      return (
+        <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
+          <rect x="2" y="6" width="14" height="12" rx="3" fill="#0B5CFF" />
+          <path d="M17.5 10l4.5-2.6v9.2L17.5 14V10z" fill="#0B5CFF" />
+        </svg>
+      );
+    case "Chat":
+      return (
+        <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
+          <path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h8A2.5 2.5 0 0 1 16 6.5v5a2.5 2.5 0 0 1-2.5 2.5H8l-3.5 2.5V14A2.5 2.5 0 0 1 3 11.5v-5z" fill="#0B5CFF" />
+          <path d="M17.5 9h1A2.5 2.5 0 0 1 21 11.5v4A2.5 2.5 0 0 1 18.5 18H18v2l-2.6-2H12.5A2.5 2.5 0 0 1 10 15.5V15h4a3 3 0 0 0 3-3V9h.5z" fill="#3B82F6" />
+        </svg>
+      );
+    case "Phone":
+      return (
+        <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
+          <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z" fill="#0B5CFF" />
+        </svg>
+      );
+    case "Mail & Calendar":
+      return (
+        <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
+          <rect x="3" y="6" width="18" height="13" rx="2.5" fill="#0B5CFF" />
+          <path d="M4.5 7.5L12 13l7.5-5.5" stroke="#ffffff" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+          <circle cx="17.5" cy="6.5" r="3" fill="#ffffff" />
+          <circle cx="17.5" cy="6.5" r="2.1" fill="#0B5CFF" />
+        </svg>
+      );
+    case "Scheduler":
+      return (
+        <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
+          <rect x="3" y="5" width="16" height="15" rx="2.5" fill="none" stroke="#0B5CFF" strokeWidth="2" />
+          <path d="M3 10h16M7 3v3M15 3v3" stroke="#0B5CFF" strokeWidth="2" strokeLinecap="round" />
+          <circle cx="17.5" cy="17.5" r="4.5" fill="#ffffff" stroke="#0B5CFF" strokeWidth="1.8" />
+          <path d="M17.5 15.5v2l1.4 1" stroke="#0B5CFF" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+        </svg>
+      );
+    case "Whiteboard":
+      return (
+        <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
+          <path d="M3.5 6A2.5 2.5 0 0 1 6 3.5h12A2.5 2.5 0 0 1 20.5 6v8.5l-4.5 4.5H6A2.5 2.5 0 0 1 3.5 16.5V6z" fill="#0B5CFF" />
+          <path d="M16 14.5h4.5L16 19v-4.5z" fill="#93C5FD" />
+        </svg>
+      );
+    case "Clips":
+      return (
+        <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="3" fill="#0B5CFF" />
+          <polygon points="10,9 16,12 10,15" fill="#ffffff" />
+        </svg>
+      );
+    case "Rooms":
+      return (
+        <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
+          <rect x="4" y="4" width="16" height="10" rx="2" fill="none" stroke="#0B5CFF" strokeWidth="2" />
+          <circle cx="9.5" cy="8.5" r="1.5" fill="#0B5CFF" />
+          <circle cx="14.5" cy="8.5" r="1.5" fill="#0B5CFF" />
+          <path d="M6 19c1.2-2.2 3-3 6-3s4.8.8 6 3" stroke="#0B5CFF" strokeWidth="2" strokeLinecap="round" fill="none" />
+        </svg>
+      );
+    default:
+      return (
+        <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
+          <rect x="4" y="4" width="7" height="7" rx="1.5" fill="#0B5CFF" />
+          <rect x="13" y="4" width="7" height="7" rx="1.5" transform="rotate(15 16.5 7.5)" fill="#3B82F6" />
+          <rect x="4" y="13" width="7" height="7" rx="1.5" fill="#0B5CFF" />
+          <rect x="13" y="13" width="7" height="7" rx="1.5" fill="#0B5CFF" />
+        </svg>
+      );
+  }
+}
+
 export function LandingNavbar({
   user,
   onMeetAction,
@@ -288,7 +364,7 @@ export function LandingNavbar({
             {openMenu === "meet" && (
               <div
                 role="menu"
-                className="absolute left-0 mt-2.5 w-[216px] bg-white text-[#00053D] rounded-[12px] p-2 z-50 animate-dropdown-fade shadow-[0_-9px_75px_rgba(0,0,0,0.2),0_-2.01px_20px_rgba(0,0,0,0.15),0_12px_32px_rgba(0,5,61,0.18)]"
+                className="fixed inset-x-4 top-[72px] md:inset-x-auto md:top-auto md:left-auto md:right-0 md:absolute md:mt-2.5 md:w-[216px] bg-white text-[#00053D] rounded-[12px] p-3 md:p-2 z-50 animate-dropdown-fade shadow-[0_-9px_75px_rgba(0,0,0,0.2),0_-2.01px_20px_rgba(0,0,0,0.15),0_12px_32px_rgba(0,5,61,0.18)]"
               >
                 {LANDING_MEET_ITEMS.map((item) => (
                   <button
@@ -365,40 +441,41 @@ export function LandingNavbar({
             </button>
 
             {openMenu === "apps" && (
-              <div className="absolute right-0 mt-2.5 w-[356px] bg-white text-[#00053D] rounded-2xl shadow-[0_24px_64px_rgba(0,5,61,0.22)] border border-[#E5E8EE] p-5 z-50 animate-dropdown-fade">
+              <div className="absolute right-0 mt-2.5 w-[356px] max-w-[calc(100vw-24px)] bg-white text-[#00053D] rounded-2xl shadow-[0_24px_64px_rgba(0,5,61,0.22)] border border-[#E5E8EE] p-5 z-50 animate-dropdown-fade">
                 <div className="flex items-center justify-between mb-4">
                   <span className="text-[15px] font-bold text-[#00053D]">Zoom Workplace</span>
                   <Link
                     href="/workspace"
                     onClick={() => setOpenMenu(null)}
-                    className="text-[12px] font-medium text-[#5E6670] hover:text-[#0B5CFF]"
+                    className="text-[12.5px] font-medium text-[#5E6670] hover:text-[#0B5CFF]"
                   >
                     View All
                   </Link>
                 </div>
 
-                <div className="grid grid-cols-3 gap-y-4 gap-x-2 text-center pb-4 border-b border-[#EFF2F6]">
+                <div className="grid grid-cols-3 gap-y-5 gap-x-2 text-center pb-5">
                   {APP_LAUNCHER_WORKPLACE.map((app) => (
                     <Link
                       key={app.label}
                       href={app.href}
                       onClick={() => setOpenMenu(null)}
-                      className="flex flex-col items-center gap-1.5 group"
+                      className="flex flex-col items-center gap-1.5 group rounded-xl py-1 hover:bg-[#F4F8FF] transition-colors"
                     >
-                      <span className="w-9 h-9 rounded-xl bg-[#E6F0FF] group-hover:bg-[#0B5CFF] text-[#0B5CFF] group-hover:text-white flex items-center justify-center transition-colors">
-                        <Video className="w-4 h-4" />
+                      <span className="w-8 h-8 flex items-center justify-center group-hover:scale-105 transition-transform">
+                        <LauncherAppIcon label={app.label} />
                       </span>
-                      <span className="text-[11px] font-medium text-[#222325] leading-tight">
+                      <span className="text-[11.5px] font-medium text-[#222325] leading-tight">
                         {app.label}
                       </span>
                     </Link>
                   ))}
                 </div>
 
+                <div className="pt-2 pb-4 border-b border-[#EFF2F6]">
+                  <span className="text-[15px] font-bold text-[#00053D]">Business Services</span>
+                </div>
+
                 <div className="pt-4">
-                  <div className="text-[14px] font-bold text-[#00053D] mb-3">
-                    Quick Actions
-                  </div>
                   <div className="grid grid-cols-3 gap-2 text-center mb-4">
                     <button
                       type="button"
@@ -406,12 +483,18 @@ export function LandingNavbar({
                         setOpenMenu(null);
                         onMeetAction("host");
                       }}
-                      className="flex flex-col items-center gap-1.5"
+                      className="flex flex-col items-center gap-1.5 group"
                     >
-                      <span className="w-10 h-10 rounded-xl bg-[#FF742E] text-white flex items-center justify-center shadow">
-                        <Video className="w-5 h-5" />
+                      <span className="w-[42px] h-[42px] rounded-[12px] bg-[#FF742E] group-hover:bg-[#F25F16] text-white flex items-center justify-center shadow-sm transition-colors">
+                        <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden="true">
+                          <rect x="3" y="7" width="12" height="10" rx="2.5" fill="#ffffff" />
+                          <path d="M16.5 10.5l4.5-2.5v8l-4.5-2.5v-3z" fill="#ffffff" />
+                        </svg>
                       </span>
-                      <span className="text-[11px] font-medium">New Meeting</span>
+                      <span className="text-[11.5px] font-medium text-[#222325] inline-flex items-center gap-0.5">
+                        New Meeting
+                        <ChevronDown className="w-3 h-3 text-[#5E6670]" />
+                      </span>
                     </button>
                     <button
                       type="button"
@@ -419,12 +502,14 @@ export function LandingNavbar({
                         setOpenMenu(null);
                         onMeetAction("join");
                       }}
-                      className="flex flex-col items-center gap-1.5"
+                      className="flex flex-col items-center gap-1.5 group"
                     >
-                      <span className="w-10 h-10 rounded-xl bg-[#0B5CFF] text-white flex items-center justify-center shadow">
-                        <PlusSquare className="w-5 h-5" />
+                      <span className="w-[42px] h-[42px] rounded-[12px] bg-[#0B5CFF] group-hover:bg-[#0047D6] text-white flex items-center justify-center shadow-sm transition-colors">
+                        <span className="w-5 h-5 rounded-[5px] bg-white text-[#0B5CFF] text-[16px] font-bold flex items-center justify-center leading-none">
+                          +
+                        </span>
                       </span>
-                      <span className="text-[11px] font-medium">Join</span>
+                      <span className="text-[11.5px] font-medium text-[#222325]">Join</span>
                     </button>
                     <button
                       type="button"
@@ -432,28 +517,35 @@ export function LandingNavbar({
                         setOpenMenu(null);
                         onMeetAction("schedule");
                       }}
-                      className="flex flex-col items-center gap-1.5"
+                      className="flex flex-col items-center gap-1.5 group"
                     >
-                      <span className="w-10 h-10 rounded-xl bg-[#0B5CFF] text-white flex items-center justify-center shadow">
-                        <Calendar className="w-5 h-5" />
+                      <span className="w-[42px] h-[42px] rounded-[12px] bg-[#0B5CFF] group-hover:bg-[#0047D6] text-white flex items-center justify-center shadow-sm transition-colors">
+                        <span className="w-5 h-5 rounded-[4px] bg-white text-[#0B5CFF] flex flex-col items-center justify-center leading-none">
+                          <span className="w-full h-[4px] rounded-t-[4px] bg-white/80 border-b border-[#0B5CFF]/30 block" />
+                          <span className="text-[10px] font-extrabold tracking-tighter">31</span>
+                        </span>
                       </span>
-                      <span className="text-[11px] font-medium">Schedule</span>
+                      <span className="text-[11.5px] font-medium text-[#222325]">Schedule</span>
                     </button>
                   </div>
-                  <Link
-                    href="/workspace"
-                    onClick={() => setOpenMenu(null)}
-                    className="block w-full text-center py-2.5 rounded-xl bg-[#0B5CFF] hover:bg-[#0047D6] text-white text-[13px] font-semibold transition-colors"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpenMenu(null);
+                      setContactSubmitted(false);
+                      setContactSalesOpen(true);
+                    }}
+                    className="w-full h-[40px] rounded-[10px] bg-[#0B5CFF] hover:bg-[#0047D6] text-white text-[14px] font-semibold transition-colors"
                   >
-                    Open Workplace
-                  </Link>
+                    Contact sales
+                  </button>
                 </div>
               </div>
             )}
           </div>
 
-          {/* ST Profile Avatar */}
-          <div className="relative hidden md:block">
+          {/* ST Profile Avatar (visible on mobile/tablet/desktop matching zoom.com) */}
+          <div className="relative">
             <button
               type="button"
               onClick={() => toggleMenu("profile")}
@@ -470,7 +562,7 @@ export function LandingNavbar({
             </button>
 
             {openMenu === "profile" && (
-              <div className="absolute right-0 mt-2.5 w-[272px] bg-white text-[#222325] rounded-[16px] shadow-[0_24px_64px_rgba(0,5,61,0.22)] border border-[#E5E8EE] p-3.5 z-50 animate-dropdown-fade">
+              <div className="fixed inset-x-4 top-[72px] md:inset-x-auto md:top-auto md:left-auto md:right-0 md:absolute md:mt-2.5 md:w-[272px] bg-white text-[#222325] rounded-[16px] shadow-[0_24px_64px_rgba(0,5,61,0.22)] border border-[#E5E8EE] p-4 md:p-3.5 z-50 animate-dropdown-fade">
                 <div className="flex items-center gap-3 p-2.5 rounded-[12px] bg-[#F4F8FF]">
                   <Avatar
                     name={user?.display_name || "Shivam Thakur"}
@@ -492,7 +584,7 @@ export function LandingNavbar({
                     Settings
                   </Link>
                   <Link
-                    href="/signin?mode=signup"
+                    href="/signin"
                     onClick={() => setOpenMenu(null)}
                     className="block py-2.5 hover:text-[#0B5CFF] transition-colors"
                   >
@@ -760,7 +852,7 @@ export function LandingNavbar({
 
       {/* Mobile & Tablet/Laptop Navigation Drawer (< xl) */}
       {mobileOpen && (
-        <div className="xl:hidden bg-white text-[#00053D] border-b border-[#E2E6EC] px-4 py-4 space-y-3 shadow-xl animate-dropdown-fade">
+        <div className="xl:hidden bg-white text-[#00053D] border-b border-[#E2E6EC] px-4 py-4 space-y-3 shadow-xl animate-dropdown-fade max-h-[calc(100vh-78px)] overflow-y-auto">
           <div className="space-y-1 text-[15px] font-semibold">
             <a
               href="#my-notes"

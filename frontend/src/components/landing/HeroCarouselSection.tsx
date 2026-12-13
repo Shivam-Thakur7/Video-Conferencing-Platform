@@ -38,10 +38,10 @@ export function HeroCarouselSection({
       <div className="max-w-[1440px] mx-auto px-4 sm:px-5 flex flex-col items-center text-center text-white">
         {bannerVisible && (
           <div className="w-full max-w-[1380px] min-h-[46px] mb-[26px] sm:mb-[44px] px-3 sm:px-6 py-2 rounded-[12px] bg-white/10 shadow-[0_6px_80px_rgba(0,0,0,0.05),0_1.34px_17.87px_rgba(0,0,0,0.03)] flex items-center justify-between gap-2 sm:gap-3">
-            <div className="flex-1 flex items-center justify-center gap-2 sm:gap-3 text-[12.5px] sm:text-[15px] min-w-0">
-              <span className="text-white/95 truncate sm:whitespace-normal">
-                <span className="sm:hidden">Meet your new AI note taker</span>
-                <span className="hidden sm:inline">
+            <div className="flex-1 flex items-center justify-center gap-2 sm:gap-3 text-[12.5px] sm:text-[14.5px] md:text-[15px] min-w-0">
+              <span className="text-white/95 truncate md:whitespace-normal">
+                <span className="md:hidden">Meet your new AI note taker</span>
+                <span className="hidden md:inline">
                   AI note taking that&apos;s secure, personalized, and under your control
                 </span>
               </span>
@@ -49,8 +49,8 @@ export function HeroCarouselSection({
                 href="#my-notes"
                 className="inline-flex items-center shrink-0 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-[10px] text-[12px] sm:text-[13px] font-semibold text-white bg-gradient-to-r from-[#0B5CFF] via-[#7A44E8] to-[#D92D8A] hover:opacity-95 transition-opacity whitespace-nowrap"
               >
-                <span className="sm:hidden">Explore</span>
-                <span className="hidden sm:inline">Explore My Notes</span>
+                <span className="md:hidden">Explore</span>
+                <span className="hidden md:inline">Explore My Notes</span>
               </a>
             </div>
             <button

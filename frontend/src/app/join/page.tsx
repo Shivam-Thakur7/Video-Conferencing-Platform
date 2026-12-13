@@ -196,7 +196,7 @@ export default function StandaloneJoinPage() {
               />
             </button>
             {openMenu === "host" && (
-              <div className="absolute right-0 top-[calc(100%+12px)] w-[180px] rounded-[10px] bg-white border border-[#E5E8EE] shadow-[0_12px_32px_rgba(0,5,61,0.12)] py-1.5 z-40 text-[13px] font-medium">
+              <div className="absolute right-0 top-[calc(100%+12px)] w-[180px] max-w-[calc(100vw-24px)] rounded-[10px] bg-white border border-[#E5E8EE] shadow-[0_12px_32px_rgba(0,5,61,0.12)] py-1.5 z-40 text-[13px] font-medium">
                 <button
                   type="button"
                   onClick={() => handleInstantHost("video_off")}
@@ -239,7 +239,7 @@ export default function StandaloneJoinPage() {
               />
             </button>
             {openMenu === "webapp" && (
-              <div className="absolute right-0 top-[calc(100%+12px)] w-[190px] rounded-[10px] bg-white border border-[#E5E8EE] shadow-[0_12px_32px_rgba(0,5,61,0.12)] py-1.5 z-40 text-[13px] font-medium">
+              <div className="absolute right-0 top-[calc(100%+12px)] w-[190px] max-w-[calc(100vw-24px)] rounded-[10px] bg-white border border-[#E5E8EE] shadow-[0_12px_32px_rgba(0,5,61,0.12)] py-1.5 z-40 text-[13px] font-medium">
                 <Link
                   href="/workspace"
                   className="block px-4 py-2 hover:bg-[#F3F8FF] hover:text-[#0B5CFF]"

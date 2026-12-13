@@ -277,7 +277,7 @@ export function ZoomPortalLayout({
               <ChevronDown className="w-3.5 h-3.5" />
             </button>
             {openMenu === "host" && (
-              <div className="absolute right-0 top-[calc(100%+10px)] w-[180px] rounded-[10px] bg-white border border-[#E5E8EE] shadow-xl py-1.5 z-50 text-[13px] font-medium text-[#232333] leading-normal">
+              <div className="absolute right-0 top-[calc(100%+10px)] w-[180px] max-w-[calc(100vw-24px)] rounded-[10px] bg-white border border-[#E5E8EE] shadow-xl py-1.5 z-50 text-[13px] font-medium text-[#232333] leading-normal">
                 <button
                   type="button"
                   onClick={() => handleInstantHost("video_off")}
@@ -313,7 +313,7 @@ export function ZoomPortalLayout({
               <ChevronDown className="w-3.5 h-3.5" />
             </button>
             {openMenu === "webapp" && (
-              <div className="absolute right-0 top-[calc(100%+10px)] w-[188px] rounded-[10px] bg-white border border-[#E5E8EE] shadow-xl py-1.5 z-50 text-[13px] font-medium text-[#232333] leading-normal">
+              <div className="absolute right-0 top-[calc(100%+10px)] w-[188px] max-w-[calc(100vw-24px)] rounded-[10px] bg-white border border-[#E5E8EE] shadow-xl py-1.5 z-50 text-[13px] font-medium text-[#232333] leading-normal">
                 <Link
                   href="/workspace"
                   onClick={() => setOpenMenu(null)}

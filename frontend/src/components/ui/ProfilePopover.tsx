@@ -27,7 +27,7 @@ export function ProfilePopover({ user, onClose }: ProfilePopoverProps) {
   return (
     <div
       style={{ fontFamily: "var(--font-portal)" }}
-      className="absolute right-0 top-[calc(100%+10px)] w-[272px] rounded-[14px] bg-white border border-[#E5E8EE] shadow-[0_12px_36px_rgba(0,5,61,0.14)] z-50 animate-dropdown-fade overflow-hidden text-[#232333] leading-[20px]"
+      className="absolute right-0 top-[calc(100%+10px)] w-[272px] max-w-[calc(100vw-24px)] rounded-[14px] bg-white border border-[#E5E8EE] shadow-[0_12px_36px_rgba(0,5,61,0.14)] z-50 animate-dropdown-fade overflow-hidden text-[#232333] leading-[20px]"
     >
       {/* Header: Avatar + Name + Email */}
       <div className="flex items-center gap-3 px-4 py-3.5">
@@ -122,7 +122,7 @@ export function ProfilePopover({ user, onClose }: ProfilePopoverProps) {
       {/* Account Actions */}
       <div className="py-2 px-2">
         <Link
-          href="/signin?mode=signup"
+          href="/signin"
           onClick={onClose}
           className="block px-2.5 py-2 rounded-[8px] text-[14px] hover:bg-[#F4F6FA] transition-colors"
         >

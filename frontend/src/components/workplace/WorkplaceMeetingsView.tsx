@@ -57,9 +57,9 @@ export function WorkplaceMeetingsView({
   };
 
   return (
-    <div className="h-full flex min-h-0 overflow-hidden bg-white">
+    <div className="h-full flex flex-col md:flex-row min-h-0 overflow-hidden bg-white">
       {/* Left 328px Upcoming / PMI List matching steps/146 */}
-      <div className="w-[300px] sm:w-[348px] border-r border-[#ECEEF2] flex flex-col shrink-0">
+      <div className="w-full md:w-[300px] lg:w-[348px] max-h-[250px] md:max-h-none border-b md:border-b-0 md:border-r border-[#ECEEF2] flex flex-col shrink-0">
         <div className="px-4 py-3 flex items-center justify-between border-b border-[#F2F4F8]">
           <button
             type="button"

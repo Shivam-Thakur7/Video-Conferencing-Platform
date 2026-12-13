@@ -151,6 +151,13 @@ function SignInContent() {
     router.push("/workspace");
   };
 
+  const handleFillDemo = () => {
+    setEmail("shivam.thakur@zoomworkplace.dev");
+    setPassword("Zoom@2026");
+    setStep("credentials");
+    setError(null);
+  };
+
   const handleProviderAuth = async () => {
     setError(null);
     setLoading(true);
@@ -233,13 +240,6 @@ function SignInContent() {
             <Link href="/#cta" className="text-white/90 hover:text-white">
               Support
             </Link>
-            <button
-              type="button"
-              onClick={handleContinueAsDefault}
-              className="hidden sm:inline-flex text-white/85 hover:text-white"
-            >
-              Default User
-            </button>
             <span className="inline-flex items-center gap-1 text-white">
               English <ChevronDown className="w-3.5 h-3.5" />
             </span>
@@ -468,7 +468,7 @@ function SignInContent() {
       className="min-h-screen bg-white flex flex-col text-[#232333]"
     >
       {/* Top White Header matching live zoom.us/signin */}
-      <header className="h-[64px] px-4 sm:px-10 bg-white border-b border-[#ECEEF2] flex items-center justify-between gap-3 shrink-0">
+      <header className="h-[64px] px-4 sm:px-8 lg:px-[54px] bg-white border-b border-[#EBEBEB] flex items-center justify-between gap-3 shrink-0">
         <Link href="/" aria-label="Zoom Home" className="shrink-0">
           <ZoomLogo tone="blue" />
         </Link>
@@ -492,23 +492,26 @@ function SignInContent() {
         </div>
       </header>
 
-      {/* 2-Column Split Layout matching live zoom.us/signin */}
-      <main className="flex-1 grid grid-cols-1 lg:grid-cols-12">
-        {/* Left Promo Column (#F7F8FA) */}
-        <div className="hidden lg:flex lg:col-span-5 bg-[#F7F8FA] flex-col items-center justify-center p-10">
-          <Link href="/#news" className="block w-full max-w-[460px]">
+      {/* 2-Column Split Layout matching live zoom.us/signin (38.5% #F7F9FA aside + 580px overlapping banner) */}
+      <main className="flex-1 flex flex-col lg:flex-row">
+        {/* Left Promo Column (#F7F9FA) */}
+        <div className="hidden lg:flex lg:w-[38.5%] bg-[#F7F9FA] flex-col items-end justify-center py-10 overflow-visible">
+          <Link
+            href="/#news"
+            className="block w-[400px] xl:w-[580px] max-w-none shrink-0 relative z-10 -mr-[48px] xl:-mr-[78px]"
+          >
             <img
               src="/zoom-assets/zoomtopia-signin-promo.png"
               alt="Missed the big reveals? Catch the latest product innovations from Zoomtopia 2026"
-              className="w-full h-auto rounded-[16px] shadow-[0_12px_36px_rgba(0,5,61,0.08)]"
+              className="w-full h-auto block"
             />
           </Link>
         </div>
 
         {/* Right Pure White Auth Column */}
-        <div className="lg:col-span-7 bg-white flex flex-col items-center justify-center px-6 py-10">
+        <div className="flex-1 bg-white flex flex-col items-center justify-center px-6 py-10 relative z-0">
           <div className="w-full max-w-[360px]">
-            <h1 className="text-[32px] font-medium text-[#222325] text-center mb-7">
+            <h1 className="text-[32px] font-semibold text-[#222325] text-center mb-7 tracking-[-0.01em]">
               Sign in
             </h1>
 
@@ -601,26 +604,13 @@ function SignInContent() {
             </div>
 
             <div className="mt-10 text-center space-y-4">
-              <div className="flex flex-wrap items-center justify-center gap-4 text-[13px]">
+              <div>
                 <button
                   type="button"
-                  onClick={() => {
-                    setEmail("shivam.thakur@zoomworkplace.dev");
-                    setPassword("Zoom@2026");
-                    setStep("credentials");
-                    setError(null);
-                  }}
-                  className="text-[#0D6BDE] hover:underline"
+                  onClick={handleFillDemo}
+                  className="text-[13px] text-[#0D6BDE] hover:underline"
                 >
-                  Fill Demo Account
-                </button>
-                <span className="text-[#CBD5E1]">•</span>
-                <button
-                  type="button"
-                  onClick={handleContinueAsDefault}
-                  className="text-[#0D6BDE] hover:underline"
-                >
-                  Continue as Default User
+                  Forgot email?
                 </button>
               </div>
 
@@ -647,6 +637,24 @@ function SignInContent() {
                 </Link>{" "}
                 apply.
               </p>
+
+              <div className="pt-2 border-t border-[#F0F2F5] flex flex-wrap items-center justify-center gap-3 text-[12px]">
+                <button
+                  type="button"
+                  onClick={handleFillDemo}
+                  className="text-[#0D6BDE] hover:underline"
+                >
+                  Fill Demo Account
+                </button>
+                <span className="text-[#CBD5E1]">•</span>
+                <button
+                  type="button"
+                  onClick={handleContinueAsDefault}
+                  className="text-[#0D6BDE] hover:underline"
+                >
+                  Continue as Default User
+                </button>
+              </div>
             </div>
           </div>
         </div>

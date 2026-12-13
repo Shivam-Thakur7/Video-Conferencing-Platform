@@ -121,9 +121,9 @@ export function WorkplaceChatView() {
   };
 
   return (
-    <div className="h-full flex min-h-0 overflow-hidden bg-white">
+    <div className="h-full flex flex-col md:flex-row min-h-0 overflow-hidden bg-white">
       {/* Left Team Chat Sidebar matching steps/139 */}
-      <div className="w-[270px] sm:w-[290px] border-r border-[#ECEEF2] flex flex-col shrink-0 bg-white">
+      <div className="w-full md:w-[270px] lg:w-[290px] max-h-[240px] md:max-h-none border-b md:border-b-0 md:border-r border-[#ECEEF2] flex flex-col shrink-0 bg-white">
         <div className="px-4 pt-3 pb-2 flex items-center justify-between">
           <button
             type="button"

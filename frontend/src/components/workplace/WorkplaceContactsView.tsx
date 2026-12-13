@@ -74,9 +74,9 @@ export function WorkplaceContactsView({
   };
 
   return (
-    <div className="h-full flex min-h-0 overflow-hidden bg-white">
+    <div className="h-full flex flex-col md:flex-row min-h-0 overflow-hidden bg-white">
       {/* Left Panel matching steps/153 */}
-      <div className="w-[270px] sm:w-[290px] border-r border-[#ECEEF2] flex flex-col shrink-0">
+      <div className="w-full md:w-[270px] lg:w-[290px] max-h-[240px] md:max-h-none border-b md:border-b-0 md:border-r border-[#ECEEF2] flex flex-col shrink-0">
         <div className="p-3 flex items-center gap-2 border-b border-[#F2F4F8]">
           <div className="flex-1 flex items-center gap-2 h-8 px-2.5 rounded-[8px] border border-[#DFE3E8] bg-white">
             <Search className="w-3.5 h-3.5 text-[#7B818C]" />

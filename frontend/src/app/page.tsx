@@ -7,9 +7,8 @@ import { ScheduleModal } from "@/components/dashboard/ScheduleModal";
 import { InvitePreviewModal } from "@/components/dashboard/SettingsAndInviteModals";
 import {
   AnalystReportsSection,
-  PlatformRatingsSection,
   PlatformTabsSection,
-  TrustedLogosStrip,
+  TrustedLogosAndRatings,
 } from "@/components/landing/AnalystAndPlatformSections";
 import { ZoomVirtualAgent } from "@/components/ui/ZoomVirtualAgent";
 import { HeroCarouselSection } from "@/components/landing/HeroCarouselSection";
@@ -83,15 +82,13 @@ export default function ZoomLandingPage() {
           onJoinMeeting={() => setJoinOpen(true)}
         />
 
-        <TrustedLogosStrip />
-
         <MyNotesSpotlightSection />
 
         <AnalystReportsSection />
 
         <PlatformTabsSection />
 
-        <PlatformRatingsSection />
+        <TrustedLogosAndRatings />
 
         <CustomerStoriesSection />
 

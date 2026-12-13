@@ -17,3 +17,7 @@ frontend/.env.local
 # OS / Editors
 .DS_Store
 Thumbs.db
+
+# Local notes
+1.md
+2.md

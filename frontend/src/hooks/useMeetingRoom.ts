@@ -393,12 +393,30 @@ export function useMeetingRoom({
       onNotice("Host has disabled participant video", "info");
       return;
     }
-    if (nextOn && (!localStreamRef.current || localStreamRef.current.getVideoTracks().length === 0)) {
+    const hasLiveCam = Boolean(
+      localStreamRef.current?.getVideoTracks().some((t) => t.readyState === "live")
+    );
+    if (nextOn && !hasLiveCam) {
       const fresh = await acquireLocalMedia(!isMuted, true);
       if (fresh) {
         localStreamRef.current?.getTracks().forEach((t) => t.stop());
         localStreamRef.current = fresh;
         setLocalStream(fresh);
+        for (const [peerId, pc] of Object.entries(peersRef.current)) {
+          let needsRenegotiate = false;
+          for (const track of fresh.getTracks()) {
+            const sender = pc.getSenders().find((s) => s.track?.kind === track.kind);
+            if (sender) {
+              sender.replaceTrack(track).catch(() => {});
+            } else {
+              pc.addTrack(track, fresh);
+              needsRenegotiate = true;
+            }
+          }
+          if (needsRenegotiate) {
+            initiateOffer(peerId);
+          }
+        }
       } else {
         onNotice("No camera detected or permission denied", "info");
         return;
@@ -410,7 +428,7 @@ export function useMeetingRoom({
     }
     setIsVideoOn(nextOn);
     sendWs({ type: "media_toggle", is_video_on: nextOn });
-  }, [acquireLocalMedia, hostControls.allow_video, isHost, isMuted, isVideoOn, onNotice, sendWs]);
+  }, [acquireLocalMedia, hostControls.allow_video, initiateOffer, isHost, isMuted, isVideoOn, onNotice, sendWs]);
 
   const toggleHand = useCallback(() => {
     const next = !isHandRaised;
