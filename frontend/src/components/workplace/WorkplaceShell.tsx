@@ -245,7 +245,7 @@ export function WorkplaceShell({
         <aside className="hidden sm:flex w-[64px] bg-white border-r border-[#E5E8EE] flex-col items-center justify-between py-2.5 shrink-0 z-30">
           <div className="flex flex-col items-center gap-1 w-full px-1.5">
             {RAIL_ITEMS.map((item) => {
-              const active = activeRail === item.id;
+              const active = activeRail === item.id && !inMeeting;
               return (
                 <button
                   key={item.id}

@@ -41,7 +41,7 @@ export function ParticipantTile({
 
   return (
     <div
-      className={`relative rounded-[4px] overflow-hidden bg-[#1A1A1A] border transition-all duration-150 flex items-center justify-center select-none ${
+      className={`relative rounded-[2px] overflow-hidden bg-[#1A1A1A] border transition-all duration-150 flex items-center justify-center select-none ${
         participant.is_screen_sharing
           ? "border-[#22C55E]"
           : isSpeaking && !participant.is_muted
@@ -91,8 +91,8 @@ export function ParticipantTile({
         )}
       </div>
 
-      {/* Bottom-left compact dark tag matching Zoom screenshot */}
-      <div className="absolute bottom-2 left-2 max-w-[85%] inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[3px] bg-black/85 text-white text-[12px] font-normal">
+      {/* Bottom-left flush dark tag matching Zoom screenshot */}
+      <div className="absolute bottom-0 left-0 max-w-[85%] inline-flex items-center gap-1.5 px-2 py-1 rounded-tr-[4px] bg-black/75 text-white text-[12px] font-normal">
         {participant.is_muted ? (
           <MicOff className="w-3.5 h-3.5 text-[#EF4444] shrink-0" />
         ) : (

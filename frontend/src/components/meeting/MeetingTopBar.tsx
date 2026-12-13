@@ -94,56 +94,73 @@ export function MeetingTopBar({
           type="button"
           onClick={() => togglePopover("info")}
           className="inline-flex items-center gap-2 px-1.5 py-1 rounded-md hover:bg-white/10 text-[12px] transition-colors min-w-0"
-          title="Click for Meeting ID & Invite Link"
+          title={`Meeting info (${elapsed})`}
         >
           <Clock className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
           <span className="font-semibold truncate">{meeting.topic}</span>
         </button>
 
         {activePopover === "info" && (
-          <div className="absolute left-0 top-9 w-80 rounded-xl bg-[#242528] border border-white/15 shadow-2xl p-4 z-50 animate-dropdown-fade">
-            <div className="flex items-center justify-between mb-3">
-              <div className="text-[14px] font-bold text-white truncate pr-2">
-                {meeting.topic}
-              </div>
-              <span className="text-[11px] text-zinc-400 tabular-nums shrink-0">
-                {elapsed}
-              </span>
+          <div className="absolute left-0 top-9 w-[356px] max-w-[92vw] rounded-[10px] bg-[#232426] border border-white/15 shadow-2xl p-5 z-50 animate-dropdown-fade text-[12.5px]">
+            <div className="text-[15px] font-semibold text-white mb-4 truncate">
+              {meeting.topic}
             </div>
-            <div className="space-y-2 text-[12px]">
-              <div className="flex justify-between">
-                <span className="text-zinc-400">Meeting ID</span>
-                <span className="font-mono text-white">{meeting.formatted_meeting_number}</span>
+            <div className="grid grid-cols-[120px_1fr] gap-y-2.5 gap-x-2 items-start">
+              <span className="text-zinc-400 pt-0.5">Invite Link</span>
+              <div className="flex items-center gap-2 min-w-0">
+                <a
+                  href={buildInviteUrl(meeting)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[#4E9BFF] hover:underline truncate"
+                >
+                  {buildInviteUrl(meeting)}
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onCopyInvite();
+                    setCopiedId(true);
+                    setTimeout(() => setCopiedId(false), 1800);
+                  }}
+                  title="Copy invite link"
+                  aria-label="Copy invite link"
+                  className="w-6 h-6 rounded-[6px] border border-white/15 bg-white/5 hover:bg-white/15 text-zinc-200 flex items-center justify-center shrink-0 transition-colors"
+                >
+                  {copiedId ? (
+                    <Check className="w-3.5 h-3.5 text-[#22C55E]" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                </button>
               </div>
-              <div className="flex justify-between">
-                <span className="text-zinc-400">Host</span>
-                <span className="text-white">{meeting.host_name}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-zinc-400">Passcode</span>
-                <span className="font-mono text-white">{meeting.passcode}</span>
-              </div>
-              <div className="pt-2">
-                <div className="text-zinc-400 mb-1">Invite Link</div>
-                <div className="flex items-center gap-1.5">
-                  <input
-                    readOnly
-                    value={buildInviteUrl(meeting)}
-                    className="flex-1 bg-[#141517] border border-white/10 rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-zinc-200"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onCopyInvite();
-                      setCopiedId(true);
-                      setTimeout(() => setCopiedId(false), 1800);
-                    }}
-                    className="px-2.5 py-1.5 rounded-lg bg-[#0D6BDE] text-white text-[11px] font-semibold"
-                  >
-                    {copiedId ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  </button>
-                </div>
-              </div>
+
+              <span className="text-zinc-400">Meeting ID</span>
+              <span className="text-white tabular-nums">
+                {meeting.formatted_meeting_number}
+              </span>
+
+              <span className="text-zinc-400">Host</span>
+              <span className="text-white">{meeting.host_name} (You)</span>
+
+              <span className="text-zinc-400">Passcode</span>
+              <span className="text-white">{meeting.passcode}</span>
+
+              <span className="text-zinc-400 leading-snug">
+                Numeric Password
+                <br />
+                Telephone/Room Systems
+              </span>
+              <span className="text-white tabular-nums">
+                {/^\d+$/.test(meeting.passcode)
+                  ? meeting.passcode
+                  : meeting.meeting_number.slice(-6)}
+              </span>
+
+              <span className="text-zinc-400">Participant ID</span>
+              <span className="text-white tabular-nums">
+                {meeting.meeting_number.slice(0, 6)}
+              </span>
             </div>
           </div>
         )}
@@ -274,7 +291,7 @@ export function MeetingTopBar({
           onClick={() => onToggleView(viewMode === "gallery" ? "speaker" : "gallery")}
           title={`Switch to ${viewMode === "gallery" ? "Speaker" : "Gallery"} view`}
           aria-label="Toggle meeting view"
-          className="ml-1 w-6 h-6 rounded-full bg-white text-black text-[9px] font-extrabold tracking-tighter flex items-center justify-center hover:bg-zinc-200 transition-colors"
+          className="ml-1 w-[22px] h-[22px] rounded-full bg-white text-black text-[8px] font-black tracking-tighter flex items-center justify-center hover:bg-zinc-200 transition-colors"
         >
           zm
         </button>

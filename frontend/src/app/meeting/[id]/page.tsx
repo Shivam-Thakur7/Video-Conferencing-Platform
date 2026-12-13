@@ -335,7 +335,7 @@ function MeetingRoomContent() {
 
   const gridColsClass =
     allTiles.length <= 1
-      ? "grid-cols-1 max-w-4xl mx-auto"
+      ? "grid-cols-1 max-w-[1120px] mx-auto"
       : allTiles.length === 2
       ? "grid-cols-1 md:grid-cols-2"
       : allTiles.length <= 4
@@ -371,7 +371,7 @@ function MeetingRoomContent() {
         }
       }}
     >
-      <div className="h-full flex flex-col bg-black overflow-hidden select-none">
+      <div className="h-full flex flex-col bg-black rounded-tl-[12px] overflow-hidden select-none">
       {room.meeting && (
         <MeetingTopBar
           meeting={room.meeting}
@@ -389,7 +389,7 @@ function MeetingRoomContent() {
       <div className="flex-1 flex min-h-0 relative overflow-hidden">
         <main
           className={`flex-1 flex flex-col min-w-0 relative overflow-hidden ${
-            allTiles.length <= 1 ? "px-2 sm:px-24 py-1" : "p-3 sm:p-4"
+            allTiles.length <= 1 ? "px-2 sm:px-14" : "p-3 sm:p-4"
           }`}
         >
           {/* Floating Reactions Layer */}
@@ -457,7 +457,7 @@ function MeetingRoomContent() {
                       : room.remoteStreams[peer.id] || null
                   }
                   isLocal={peer.id === room.selfParticipant?.id}
-                  isSpeaking={!peer.is_muted}
+                  isSpeaking={allTiles.length > 1 && !peer.is_muted}
                 />
               ))}
             </div>

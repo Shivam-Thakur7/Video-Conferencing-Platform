@@ -549,8 +549,10 @@ function ControlBtn({
         {hasChevron && <ChevronUp className="w-2.5 h-2.5 text-zinc-400" />}
         {badge !== undefined && (
           <span
-            className={`absolute -top-1.5 -right-2 min-w-[15px] h-[15px] px-1 rounded-full text-[10px] font-bold flex items-center justify-center ${
-              badgeTone === "blue" ? "bg-[#0D6BDE] text-white" : "bg-zinc-600 text-white"
+            className={`absolute -top-1 -right-2.5 text-[10px] font-medium leading-none flex items-center justify-center ${
+              badgeTone === "blue"
+                ? "min-w-[14px] h-[14px] px-1 rounded-full bg-[#0D6BDE] text-white font-bold"
+                : "text-zinc-200"
             }`}
           >
             {badge}
