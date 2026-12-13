@@ -41,7 +41,7 @@ export function ParticipantTile({
 
   return (
     <div
-      className={`relative rounded-[8px] overflow-hidden bg-[#1D1E20] border transition-all duration-150 flex items-center justify-center select-none ${
+      className={`relative rounded-[4px] overflow-hidden bg-[#1A1A1A] border transition-all duration-150 flex items-center justify-center select-none ${
         participant.is_screen_sharing
           ? "border-[#22C55E]"
           : isSpeaking && !participant.is_muted
@@ -62,10 +62,10 @@ export function ParticipantTile({
           }`}
         />
       ) : (
-        /* Square teal avatar box matching Image 3 of app.zoom.us/wc/ */
+        /* Square teal avatar box matching Zoom screenshot */
         <div
-          className={`flex items-center justify-center rounded-[4px] bg-[#007B83] text-white font-medium select-none ${
-            compact ? "w-12 h-12 text-[20px]" : "w-[74px] h-[74px] text-[34px]"
+          className={`flex items-center justify-center rounded-[3px] bg-[#007B83] text-white font-normal select-none ${
+            compact ? "w-12 h-12 text-[20px]" : "w-[84px] h-[84px] text-[40px]"
           }`}
         >
           {initial}
@@ -91,8 +91,8 @@ export function ParticipantTile({
         )}
       </div>
 
-      {/* Bottom-left compact dark tag matching Image 3 */}
-      <div className="absolute bottom-2 left-2 max-w-[85%] inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[4px] bg-[#0B0B0D]/80 text-white text-[12px] font-normal">
+      {/* Bottom-left compact dark tag matching Zoom screenshot */}
+      <div className="absolute bottom-2 left-2 max-w-[85%] inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[3px] bg-black/85 text-white text-[12px] font-normal">
         {participant.is_muted ? (
           <MicOff className="w-3.5 h-3.5 text-[#EF4444] shrink-0" />
         ) : (

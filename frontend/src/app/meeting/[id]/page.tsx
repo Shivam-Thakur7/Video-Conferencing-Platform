@@ -70,7 +70,7 @@ function MeetingRoomContent() {
     let active = true;
     setChecking(true);
     api
-      .validateMeeting(id)
+      .validateMeeting(decodeURIComponent(id))
       .then((res) => {
         if (!active) return;
         if (!res.valid || !res.meeting) {
@@ -371,7 +371,7 @@ function MeetingRoomContent() {
         }
       }}
     >
-      <div className="h-full flex flex-col bg-[#141517] overflow-hidden select-none">
+      <div className="h-full flex flex-col bg-black overflow-hidden select-none">
       {room.meeting && (
         <MeetingTopBar
           meeting={room.meeting}
@@ -387,7 +387,11 @@ function MeetingRoomContent() {
 
       {/* Main Stage + Optional Right Drawer */}
       <div className="flex-1 flex min-h-0 relative overflow-hidden">
-        <main className="flex-1 p-3 sm:p-4 flex flex-col min-w-0 relative overflow-hidden">
+        <main
+          className={`flex-1 flex flex-col min-w-0 relative overflow-hidden ${
+            allTiles.length <= 1 ? "px-2 sm:px-24 py-1" : "p-3 sm:p-4"
+          }`}
+        >
           {/* Floating Reactions Layer */}
           <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden">
             {room.reactions.map((r) => (

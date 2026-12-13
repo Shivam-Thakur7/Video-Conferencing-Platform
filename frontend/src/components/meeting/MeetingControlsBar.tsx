@@ -91,7 +91,7 @@ export function MeetingControlsBar({
   return (
     <footer
       ref={footerRef}
-      className="h-[58px] bg-[#161719] border-t border-white/10 px-3 sm:px-5 flex items-center justify-between gap-2 shrink-0 z-30 relative"
+      className="h-[58px] bg-black px-3 sm:px-5 flex items-center justify-between gap-2 shrink-0 z-30 relative"
     >
       {/* Left: Unmute ^ and Video ^ (matches Image 3: red slash icon ONLY, white label) */}
       <div className="flex items-center gap-1.5 sm:gap-2">
